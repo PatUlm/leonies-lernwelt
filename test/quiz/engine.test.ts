@@ -5,7 +5,7 @@ import { forestRulesCourse } from '../../src/modules/forestrules/course';
 import { treeCourse } from '../../src/modules/tree/course';
 import type { QuizCourse } from '../../src/shared/quiz/course';
 import {
-  Engine, HELP_POINTS, OPTIONS, POINTS, READY_MASTERY, ROUND_TASKS, SECURE_MASTERY, SESSION_GAP_MS, STEP_MASTERY,
+  Engine, HELP_POINTS, OPTIONS, POINTS, PROFILE_GAP, READY_MASTERY, ROUND_TASKS, SECURE_MASTERY, SESSION_GAP_MS, STEP_MASTERY,
   exampleKeys, freshProgress, stageNumbers,
   type Task,
 } from '../../src/shared/quiz/engine';
@@ -50,6 +50,11 @@ function playAll(course: QuizCourse, seed: number, wrong: (t: Task) => boolean =
   return tasks;
 }
 
+/** The tasks with something to answer: no profiles. */
+function asked(tasks: Task[]): Task[] {
+  return tasks.filter((t) => t.kind !== 'profile');
+}
+
 describe.each(COURSES)('quiz course %s', (_name, course) => {
   const stages = stageNumbers(course);
 
@@ -87,7 +92,7 @@ describe.each(COURSES)('quiz course %s', (_name, course) => {
   });
 
   it('offers different answers with the right one, three where the stage has them, in every position', () => {
-    const tasks = playAll(course, 5);
+    const tasks = asked(playAll(course, 5));
     const answersOf = (stage: number) => new Set(exampleKeys(course, stage).map((k) => course.answer(stage, k))).size;
     for (const t of tasks) {
       expect(new Set(t.options).size).toBe(t.options.length);
@@ -104,7 +109,7 @@ describe.each(COURSES)('quiz course %s', (_name, course) => {
   it('always offers an explained partner next to the right answer', () => {
     const shown = new Map<number, Set<string>>(stages.map((s) => [s, new Set()]));
     let checked = 0;
-    for (const t of playAll(course, 6)) {
+    for (const t of asked(playAll(course, 6))) {
       const cards = new Set([...shown.get(t.stage)!].map((k) => course.answer(t.stage, k)));
       if (t.kind === 'example') shown.get(t.stage)!.add(t.key);
       const partners = (course.partners?.(t.stage, t.key) ?? []).filter((p) => cards.has(p));
@@ -219,9 +224,112 @@ describe('Der Baum', () => {
   });
 });
 
+describe.each(COURSES)('profiles of %s', (_name, course) => {
+  const profiled = course.profiles?.stages ?? [];
+
+  it('come only once a key is explained in every profile stage, each once in the first session, with tasks in between', () => {
+    const tasks = playAll(course, 60, (task) => task.id % 5 === 0);
+    const profiles = tasks.filter((t) => t.kind === 'profile');
+    if (!profiled.length) {
+      expect(profiles).toEqual([]);
+      return;
+    }
+    const last = profiled[profiled.length - 1];
+    expect(profiles.map((t) => t.key).sort()).toEqual([...exampleKeys(course, last)].sort());
+    tasks.forEach((t, i) => {
+      if (t.kind !== 'profile') return;
+      expect([t.stage, t.options, t.correctIndex]).toEqual([last, [], -1]);
+      for (const stage of profiled) {
+        expect(tasks.slice(0, i).some((b) => b.kind === 'example' && b.stage === stage && b.key === t.key)).toBe(true);
+      }
+      expect(tasks.slice(i - PROFILE_GAP, i).map((b) => b.kind).filter((kind) => kind === 'example' || kind === 'profile')).toEqual([]);
+      // The task right after it does not ask for what it just showed.
+      const next = tasks[i + 1];
+      if (next) expect(course.answer(next.stage, next.key)).not.toBe(t.key);
+    });
+  });
+
+  it('earn and count nothing, and one comes back in every new session: the one shown longest ago', () => {
+    if (!profiled.length) return;
+    const engine = new Engine(course, freshProgress(course, T0), seeded(60));
+    const keys = exampleKeys(course, profiled[profiled.length - 1]);
+    for (let i = 0; i < 800 && engine.progress.profiles.length < keys.length; i++) {
+      engine.touch(T0);
+      const t = engine.nextTask();
+      // Looking at a profile is no practice either: "lastAnswered" keeps the module due for a refresh.
+      const counted = () => JSON.stringify([
+        engine.progress.points, engine.progress.round, engine.progress.correctTotal, engine.progress.stages, engine.progress.lastAnswered,
+      ]);
+      const before = counted();
+      const result = engine.answer(t, t.correctIndex, false);
+      if (t.kind !== 'profile') continue;
+      expect(counted()).toBe(before);
+      expect([result.ok, result.points, result.roundComplete]).toEqual([true, 0, null]);
+    }
+    expect([...engine.progress.profiles].sort()).toEqual([...keys].sort());
+    expect(play(engine, 30).filter((t) => t.kind === 'profile')).toEqual([]);
+    for (const session of [1, 2]) {
+      const oldest = engine.progress.profiles[0];
+      const later = play(engine, 30, undefined, T0 + session * (SESSION_GAP_MS + 1)).filter((t) => t.kind === 'profile');
+      expect(later.map((t) => t.key)).toEqual([oldest]);
+      expect(engine.progress.profiles.at(-1)).toBe(oldest);
+    }
+  });
+
+  it('start at once for a progress from before the profiles, and drop unknown keys', () => {
+    if (!profiled.length) return;
+    const engine = new Engine(course, freshProgress(course, T0), seeded(61));
+    reach(engine, course.stages.length);
+    play(engine, 40);
+    const { profiles: _p, profileSession: _s, afterProfile: _a, sinceShown: _n, ...old } = JSON.parse(JSON.stringify(engine.progress));
+    const loaded = sanitizeProgress(course, { ...old, forced: [] }, T0);
+    expect([loaded.profiles, loaded.profileSession, loaded.afterProfile, loaded.sinceShown]).toEqual([[], 0, false, PROFILE_GAP]);
+    expect(new Engine(course, loaded, seeded(62)).nextTask().kind).toBe('profile');
+    const known = exampleKeys(course, profiled[profiled.length - 1])[0];
+    expect(sanitizeProgress(course, { ...old, profiles: ['palme', known, known, 7] }, T0).profiles).toEqual([known]);
+  });
+});
+
+describe('a profile left open or just closed', () => {
+  /** Both stages of "Laubbäume" open with every step, the oak's fruit due as a review, a profile next. */
+  function beforeProfile(): Engine {
+    const p = freshProgress(leavesCourse, T0);
+    p.stages.forEach((s, i) => Object.assign(s, { unlocked: i < 2, steps: i < 2 ? 3 : 0 }));
+    p.forced = [];
+    p.sinceShown = PROFILE_GAP;
+    p.reviewQueue = [{ stage: 2, key: 'eiche', dueAt: 0 }];
+    return new Engine(leavesCourse, p, seeded(70));
+  }
+
+  it('does not ask for its tree in the next task, also after leaving and coming back before answering it', () => {
+    const engine = beforeProfile();
+    const profile = engine.nextTask();
+    expect([profile.kind, profile.key]).toEqual(['profile', 'eiche']);
+    engine.answer(profile, 0, false);
+    for (let reload = 0; reload < 3; reload++) {
+      const back = new Engine(leavesCourse, sanitizeProgress(leavesCourse, JSON.parse(JSON.stringify(engine.progress)), T0), seeded(71 + reload));
+      expect(back.nextTask().key).not.toBe('eiche');
+    }
+    const next = engine.nextTask();
+    expect(next.key).not.toBe('eiche');
+    engine.answer(next, next.correctIndex, false);
+    // One task answered: the review of the oak's fruit may come.
+    expect(play(engine, 2).map((t) => [t.kind, t.key])).toContainEqual(['review', 'eiche']);
+  });
+
+  it('comes again after leaving without "OK"', () => {
+    const engine = beforeProfile();
+    expect(engine.nextTask().kind).toBe('profile');
+    const back = new Engine(leavesCourse, sanitizeProgress(leavesCourse, JSON.parse(JSON.stringify(engine.progress)), T0), seeded(72));
+    expect([back.progress.profiles, back.progress.lastAnswered]).toEqual([[], null]);
+    const again = back.nextTask();
+    expect([again.kind, again.key]).toEqual(['profile', 'eiche']);
+  });
+});
+
 describe('Nadelbäume', () => {
   it('puts the fir next to the spruce by needles and by cone once both are explained', () => {
-    const tasks = playAll(conifersCourse, 40).filter((t) => t.stage < 3 && t.kind !== 'example');
+    const tasks = asked(playAll(conifersCourse, 40)).filter((t) => t.stage < 3 && t.kind !== 'example');
     const firs = tasks.filter((t) => t.key === 'tanne');
     expect(new Set(firs.map((t) => t.stage))).toEqual(new Set([1, 2]));
     for (const t of firs) expect(t.options).toContain('fichte');

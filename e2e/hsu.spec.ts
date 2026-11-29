@@ -15,10 +15,10 @@ const COURSES = {
   rules: { file: 'forestrules', name: 'forestRulesCourse', route: 'waldregeln' },
 } as const;
 
-async function startQuiz(page: Page, mod: keyof typeof COURSES, reviews: Review[] = []): Promise<void> {
+async function startQuiz(page: Page, mod: keyof typeof COURSES, reviews: Review[] = [], profileDue = false): Promise<void> {
   await page.goto('/');
   const course = COURSES[mod];
-  await page.evaluate(async ({ course, reviews }) => {
+  await page.evaluate(async ({ course, reviews, profileDue }) => {
     localStorage.clear();
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { freshProgress } = await load('/src/shared/quiz/engine.ts');
@@ -37,9 +37,11 @@ async function startQuiz(page: Page, mod: keyof typeof COURSES, reviews: Review[
       p.forced = [];
       p.reviewQueue = reviews;
     }
+    // Enough tasks since the last example: a profile may come first (PROFILE_GAP).
+    if (profileDue) p.sinceShown = 3;
     new QuizStore(quiz, quiz.storageKey).save(p);
     sync.playLocally();
-  }, { course, reviews });
+  }, { course, reviews, profileDue });
   await page.goto(`/#/hsu/${course.route}`);
   await expect(page.locator('.quiz-card')).toBeVisible();
   // New answers ignore taps and keys for a moment (GameShell.holdAnswers).
@@ -119,6 +121,48 @@ test('Laubbäume, stage 2: a fruit mixed up is explained', async ({ page }) => {
   await expect(page.locator('.message')).toHaveText(
     'Grüne, stachelige Hülle, darin eine braune, glänzende Kastanie. Bucheckern sind braun und haben drei Kanten: die Buche.',
   );
+});
+
+test('Laubbäume: a profile shows one tree with leaf and fruit, nothing to answer, "OK" goes on to another tree', async ({ page }) => {
+  await startQuiz(page, 'leaves', [{ stage: 2, key: 'eiche', dueAt: 0 }], true);
+  await expect(page.locator('.profile-title')).toHaveText('die Eiche');
+  await expect(page.locator('.profile-pictures figcaption')).toHaveText(['Blatt', 'Frucht']);
+  await expect(page.locator('.profile-pictures .leaf-svg')).toBeVisible();
+  await expect(page.locator('.profile-pictures .fruit-svg')).toBeVisible();
+  await expect(page.locator('.message')).toHaveText('Das ist die Eiche.');
+  await expect(page.locator('.quiz-answer')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Hilfe' })).toBeDisabled();
+  // The whole picture pair fits the screen above the button.
+  const box = await page.locator('.quiz-profile').boundingBox();
+  const size = page.viewportSize()!;
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(size.width);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(size.height);
+  await expect(page.locator('.next')).toHaveText('OK');
+  await expect(page.locator('.next')).toBeEnabled({ timeout: 10_000 });
+  await page.locator('.next').click();
+  // The oak was just shown: its fruit waits, another question comes first.
+  await expect(page.locator('.quiz-profile')).toHaveCount(0);
+  await expect(page.locator('.quiz-answer')).toHaveCount(3);
+  await expect(page.locator('.next')).toBeHidden();
+  await expect(page.locator('.message')).toHaveText(/Von welchem Baum ist (dieses Blatt|diese Frucht)\?/);
+  await page.locator('.quiz-answer').first().click();
+  await expect(page.locator('.quiz-answer.correct')).not.toHaveAttribute('aria-label', 'die Eiche');
+});
+
+test('Nadelbäume: a profile shows needles and cone of one tree; the speaker reads its sentence', async ({ page }) => {
+  await recordSpeech(page);
+  await startQuiz(page, 'conifers', [{ stage: 2, key: 'kiefer', dueAt: 0 }], true);
+  await expect(page.locator('.profile-title')).toHaveText('die Fichte');
+  await expect(page.locator('.profile-pictures figcaption')).toHaveText(['Nadeln', 'Zapfen']);
+  await expect(page.locator('.profile-pictures .needle-svg')).toBeVisible();
+  await expect(page.locator('.profile-pictures .cone-svg')).toBeVisible();
+  const spoken = () => page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken.join(' '));
+  await expect.poll(spoken).toContain('Das ist die Fichte.');
+  await expect(page.locator('.next')).toBeEnabled({ timeout: 10_000 });
+  await page.locator('.next').click();
+  await expect(page.locator('.message')).toHaveText('Welcher Nadelbaum hat solche Zapfen?');
+  await expect(page.locator('.next')).toBeHidden();
 });
 
 test('Nadelbäume starts with the pine: a twig with needles, one tree, the right one lights up', async ({ page }) => {

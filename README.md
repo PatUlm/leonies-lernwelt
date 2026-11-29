@@ -482,6 +482,14 @@ Holzschild: **Richtig** steht immer links, **Falsch** rechts. Nach der Antwort b
 einen grünen Haken oder wird rot durchgestrichen, und ein Satz sagt warum („Lärm erschreckt die
 Tiere.“) – das Warum wird erklärt, aber nie abgefragt.
 
+**Ein Baum auf einen Blick:** In „Laubbäume“ und „Nadelbäume“ kommt zwischen den Aufgaben ein
+Einspieler, der einen einzigen Baum zeigt: seinen Namen, links Blatt oder Nadeln, rechts Frucht
+oder Zapfen, dazu ein Satz („Das ist die Fichte.“) und ein Knopf „OK“. Es gibt nichts zu
+beantworten, und er zählt nicht zum Durchgang. Ein Baum bekommt ihn das erste Mal, sobald beide
+Bilder in ihren Stufen erklärt sind, frühestens drei Aufgaben nach einem Beispiel oder einem
+anderen Einspieler. Danach kommt in jeder neuen Sitzung einer zur Auffrischung, immer der Baum,
+der am längsten nicht zu sehen war. Die Aufgabe direkt danach fragt nicht nach diesem Baum.
+
 Ein Durchgang hat zehn Aufgaben; Freischaltung, Abzeichen, Sterne und Pokale funktionieren wie
 bei „Notenwerte“.
 

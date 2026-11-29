@@ -5,6 +5,16 @@ Alle nennenswerten Änderungen an Leonies Lernwelt. Das Format folgt
 Releases eine Kalenderversion `YYYY.MM.MICRO` (siehe [DEPLOY.md](DEPLOY.md)) und den
 Git-Tag `v<Version>`; ältere Einträge sind nach Datum gegliedert.
 
+## 2026.11.12 – 2026-11-29
+
+### Neu
+
+- **HSU: ein Baum auf einen Blick:** In „Laubbäume“ und „Nadelbäume“ zeigt ein Einspieler
+  zwischen den Aufgaben einen einzigen Baum: den Namen, Blatt oder Nadeln und daneben Frucht
+  oder Zapfen, dazu „Das ist die Fichte.“ und ein Knopf „OK“. Ohne Frage und ohne Punkte. Er
+  kommt, sobald beide Bilder eines Baumes erklärt sind, und in jeder neuen Sitzung einmal zur
+  Auffrischung. Wer die Module schon gespielt hat, sieht die Bäume jetzt der Reihe nach.
+
 ## 2026.11.11 – 2026-11-29
 
 ### Neu

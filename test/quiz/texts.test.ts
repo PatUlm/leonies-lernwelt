@@ -48,6 +48,26 @@ describe.each([
     }
   });
 
+  it('show a profile, where it has them, with the name, a captioned picture per stage and one short sentence', () => {
+    const profiled = course.profiles?.stages ?? [];
+    expect(Boolean(course.profile)).toBe(profiled.length > 0);
+    for (const key of profiled.length ? exampleKeys(course, profiled[profiled.length - 1]) : []) {
+      const { title, pictures, text } = course.profile!(key);
+      expect(title).toBe(course.option(profiled[0], key).label);
+      expect(pictures).toHaveLength(profiled.length);
+      for (const { html, caption } of pictures) {
+        expect(html).toMatch(/^<svg/);
+        expect(caption).toMatch(/^\p{Lu}\p{L}+$/u);
+      }
+      // The pictures of this key as its stages ask them, in the order of the stages.
+      const cards = profiled.map((stage) => course.card(tasks.find((t) => t.stage === stage && t.key === key && t.kind === 'practice')!, false).html);
+      expect(pictures.map((p) => p.html)).toEqual(cards);
+      expect(new Set(cards).size).toBe(cards.length);
+      expect(sentences(text)).toBe(1);
+      expect(text[0]).toMatch(new RegExp(`^Das ist ${title}\\.$`));
+    }
+  });
+
   it('label every answer card in words', () => {
     for (const t of tasks) {
       for (const answer of t.options) {

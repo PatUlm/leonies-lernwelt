@@ -12,6 +12,15 @@ export interface Picture {
   label: string;
 }
 
+/** A thing at a glance between the tasks (QuizRules.profiles): its name, its pictures side by side, one sentence. */
+export interface Profile {
+  /** The heading: "die Fichte". */
+  title: string;
+  pictures: readonly { html: string; caption: string }[];
+  /** Read aloud at once: "Das ist die Fichte." */
+  text: Text;
+}
+
 /** Everything a quiz module brings: its rules, pictures and sentences. */
 export interface QuizCourse extends QuizRules {
   /** Name in the parents' area and the recordings list: "Der Baum". */
@@ -26,6 +35,8 @@ export interface QuizCourse extends QuizRules {
   card(task: Task, answered: boolean): Picture;
   /** One answer button. */
   option(stage: number, answer: string): Picture;
+  /** The profile of a key; needed with QuizRules.profiles. */
+  profile?(key: string): Profile;
   /** Stages whose answers are longer texts, one below the other on a phone. */
   textAnswers?(stage: number): boolean;
   question(task: Task): Text;

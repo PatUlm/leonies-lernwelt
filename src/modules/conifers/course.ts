@@ -3,7 +3,7 @@ import {
   CONE_PARTNERS, CONE_STEPS, FACTS, FACT_EXCLUDED, FACT_STEPS, NAMES, NEEDLE_PARTNERS, NEEDLE_STEPS, type FactKey,
 } from './content';
 import { CONE_SVG, NEEDLE_SVG, FOREST_SVG, type Conifer } from './pictures';
-import { confirmation, explanation, help, mistake, question } from './texts';
+import { THIS_IS, confirmation, explanation, help, mistake, question } from './texts';
 
 export const conifersCourse: QuizCourse = {
   title: 'Nadelbäume',
@@ -35,6 +35,16 @@ export const conifersCourse: QuizCourse = {
   answer: (stage, key) => (stage === 3 ? FACTS[key as FactKey].tree : key),
   excluded: (stage, key, answer) => stage === 3 && (FACT_EXCLUDED[key as FactKey] ?? []).includes(answer as Conifer),
   partners: (stage, key) => (stage === 1 ? NEEDLE_PARTNERS[key as Conifer] : stage === 2 ? CONE_PARTNERS[key as Conifer] : []),
+  // Needles and cone of one tree side by side, once both are explained.
+  profiles: { stages: [1, 2] },
+  profile(key) {
+    const tree = key as Conifer;
+    return {
+      title: NAMES[tree],
+      pictures: [{ html: NEEDLE_SVG[tree], caption: 'Nadeln' }, { html: CONE_SVG[tree], caption: 'Zapfen' }],
+      text: [THIS_IS[tree]],
+    };
+  },
 
   card(task, answered) {
     if (task.stage === 1) return { html: NEEDLE_SVG[task.key as Conifer], label: 'Ein Zweig mit Nadeln' };
@@ -61,5 +71,6 @@ export const conifersCourse: QuizCourse = {
     Fichte, Tanne und Kiefer, zuletzt die Lärche. Stufe 3: sieben Besonderheiten vom Blatt („Welcher Nadelbaum wirft im
     Herbst seine Nadeln ab?“); das Bild des Baumes kommt erst nach der Antwort. Ähnliches steht bewusst nebeneinander
     (Tanne und Fichte). Hilfe in Stufe 1 und 2: woran man Nadeln oder Zapfen erkennt; in Stufe 3 verschwindet eine falsche
-    Antwort. Die Form des ganzen Baumes folgt später.`,
+    Antwort. Zwischen den Aufgaben zeigt ein Einspieler einen Baum mit Nadeln und Zapfen nebeneinander, sobald beides
+    erklärt ist, und in jeder neuen Sitzung einen zur Auffrischung. Die Form des ganzen Baumes folgt später.`,
 };

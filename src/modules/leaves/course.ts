@@ -1,7 +1,7 @@
 import type { QuizCourse } from '../../shared/quiz/course';
 import { FRUIT_PARTNERS, FRUIT_STEPS, LEAF_PARTNERS, LEAF_STEPS, NAMES } from './content';
 import { FRUIT_SVG, LEAF_SVG, type Tree } from './pictures';
-import { confirmation, explanation, help, mistake, question } from './texts';
+import { THIS_IS, confirmation, explanation, help, mistake, question } from './texts';
 
 export const leavesCourse: QuizCourse = {
   title: 'Laubbäume',
@@ -25,6 +25,16 @@ export const leavesCourse: QuizCourse = {
 
   answer: (_stage, key) => key,
   partners: (stage, key) => (stage === 1 ? LEAF_PARTNERS : FRUIT_PARTNERS)[key as Tree],
+  // Leaf and fruit of one tree side by side, once both are explained.
+  profiles: { stages: [1, 2] },
+  profile(key) {
+    const tree = key as Tree;
+    return {
+      title: NAMES[tree],
+      pictures: [{ html: LEAF_SVG[tree], caption: 'Blatt' }, { html: FRUIT_SVG[tree], caption: 'Frucht' }],
+      text: [THIS_IS[tree]],
+    };
+  },
 
   card(task) {
     const tree = task.key as Tree;
@@ -45,5 +55,6 @@ export const leavesCourse: QuizCourse = {
   legend: `Nach den HSU-Steckbriefen der Laubbäume (Klasse 3): Ahorn, Eiche, Kastanie, Linde, Birke und Buche. Stufe 1:
     zum Blatt den Baum wählen – erst Ahorn, Eiche und Kastanie, dann Linde und Birke, zuletzt die Buche. Stufe 2: zur Frucht
     den Baum wählen. Ähnliche Blätter und Früchte stehen bewusst nebeneinander. Hilfe: woran man Blatt oder Frucht erkennt.
-    Blattform und Blattrand als Fachwörter folgen später.`,
+    Zwischen den Aufgaben zeigt ein Einspieler einen Baum mit Blatt und Frucht nebeneinander, sobald beides erklärt ist,
+    und in jeder neuen Sitzung einen zur Auffrischung. Blattform und Blattrand als Fachwörter folgen später.`,
 };

@@ -2315,6 +2315,52 @@ a.area-card:active {
   max-width: 100%;
 }
 
+/* A profile between the tasks: the name, below it the pictures side by side, each with its caption. */
+.quiz-profile {
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.profile-title {
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 34px);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.profile-pictures {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.profile-pictures figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+}
+
+.profile-pictures svg {
+  height: clamp(130px, 26vh, 280px);
+}
+
+.profile-pictures figcaption {
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .profile-pictures svg {
+    height: min(130px, 36vh);
+  }
+}
+
 .tree-svg,
 .leaf-svg,
 .fruit-svg,

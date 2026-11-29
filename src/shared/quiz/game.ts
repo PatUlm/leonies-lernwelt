@@ -95,8 +95,13 @@ export function mountQuiz(course: QuizCourse, root: HTMLElement, ctx: ModuleCont
     helpUsed = false;
     afterFeedback = null;
     ui.next.hidden = true;
+    ui.next.textContent = 'Weiter';
     shell.holdAnswers();
-    shell.setHelpEnabled(task.kind !== 'example');
+    shell.setHelpEnabled(task.kind !== 'example' && task.kind !== 'profile');
+    if (task.kind === 'profile') {
+      showProfile();
+      return;
+    }
 
     buttons = task.options.map((answer, i) => {
       const b = document.createElement('button');
@@ -129,6 +134,32 @@ export function mountQuiz(course: QuizCourse, root: HTMLElement, ctx: ModuleCont
       setMessage(question, 'question');
     }
 
+    if (pendingToast) {
+      shell.toast(pendingToast);
+      pendingToast = null;
+    }
+  }
+
+  /** A profile: the name, the pictures side by side, one sentence read aloud; "OK" goes on. */
+  function showProfile(): void {
+    const shown = task;
+    const { title, pictures, text } = course.profile!(task.key);
+    const figures = pictures.map(({ html, caption }) => `<figure>${html}<figcaption>${escapeHtml(caption)}</figcaption></figure>`).join('');
+    ui.card.innerHTML = `<div class="quiz-show quiz-profile"><p class="profile-title">${escapeHtml(title)}</p>
+      <div class="profile-pictures">${figures}</div></div>`;
+    buttons = [];
+    ui.answers.className = 'answers quiz-answers';
+    ui.answers.replaceChildren();
+    locked = true;
+    question = [];
+    setMessage(text, 'explain');
+    ui.next.textContent = 'OK';
+    showNext(() => {
+      engine.answer(shown, 0, false);
+      store.save(engine.progress);
+      nextTask();
+    });
+    shell.speak(message);
     if (pendingToast) {
       shell.toast(pendingToast);
       pendingToast = null;
@@ -285,7 +316,7 @@ export function mountQuiz(course: QuizCourse, root: HTMLElement, ctx: ModuleCont
    */
   function readAloud(): void {
     if (!task) return;
-    const open = phase === 'question' && task.kind !== 'example' && course.read;
+    const open = phase === 'question' && task.kind !== 'example' && task.kind !== 'profile' && course.read;
     if (!open) {
       shell.speak(message);
       return;

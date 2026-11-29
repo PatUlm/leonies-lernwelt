@@ -173,6 +173,10 @@ export function germanTexts(): GermanText[] {
         for (const chosen of quiz.distractorPool(stage, key)) add(`${course.title} ${stage}: Fehler`, ...course.mistake(task, chosen));
       }
     }
+    const profiled = course.profiles?.stages ?? [];
+    for (const key of profiled.length ? quizExampleKeys(course, profiled[profiled.length - 1]) : []) {
+      add(`${course.title}: Steckbrief`, ...course.profile!(key).text);
+    }
     add(`${course.title}: Lob`, ...QUIZ_PRAISE, 'Genau!', 'Gemeinsam geschafft!');
   }
   return [...all].map(([text, source]) => ({ text, source }));

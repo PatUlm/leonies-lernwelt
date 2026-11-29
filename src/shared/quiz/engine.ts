@@ -29,6 +29,13 @@ export interface QuizRules {
   partners?(stage: number, key: string): readonly string[];
   /** Answers that keep their place instead of being shuffled, e.g. "richtig" left of "falsch". */
   order?(stage: number): readonly string[] | undefined;
+  /**
+   * Stages that show the same things from different sides under the same
+   * keys, e.g. a tree by its leaf and by its fruit. A key explained in all of
+   * them gets a profile: both sides at a glance between the tasks, nothing
+   * to answer.
+   */
+  profiles?: { stages: readonly number[] };
 }
 
 /**
@@ -60,17 +67,19 @@ export const RECENT_SPAN = 3;
 export const STREAK_PRAISE = 3;
 export const OPTIONS = 3;
 export const MAX_REVIEWS = 12;
+/** Tasks answered between an example or a profile and the next profile: never two screens to watch in a row. */
+export const PROFILE_GAP = 3;
 
 export type Rng = () => number;
-export type TaskKind = 'example' | 'practice' | 'review';
+export type TaskKind = 'example' | 'practice' | 'review' | 'profile';
 
 export interface Task {
   id: number;
-  /** 1-based, as shown to parents. */
+  /** 1-based, as shown to parents. A profile: the last of its stages. */
   stage: number;
   kind: TaskKind;
   key: string;
-  /** Answers on the buttons, the right one among them. */
+  /** Answers on the buttons, the right one among them. A profile has none. */
   options: string[];
   correctIndex: number;
 }
@@ -136,6 +145,14 @@ export interface Progress {
   correctStreak: number;
   round: RoundState;
   trophies: number;
+  /** Keys shown as a profile, the one shown last at the end. */
+  profiles: string[];
+  /** Session of the last profile: a later session brings one again as a refresher. */
+  profileSession: number;
+  /** From a profile until the next task is answered: that task does not ask for what it showed. */
+  afterProfile: boolean;
+  /** Tasks answered since the last example or profile, see PROFILE_GAP. */
+  sinceShown: number;
 }
 
 export interface AnswerResult {
@@ -200,6 +217,10 @@ export function freshProgress(rules: QuizRules, now: number): Progress {
     correctStreak: 0,
     round: { tasks: 0, points: 0, correct: 0 },
     trophies: 0,
+    profiles: [],
+    profileSession: 0,
+    afterProfile: false,
+    sinceShown: 0,
   };
 }
 
@@ -270,26 +291,34 @@ export class Engine {
     const p = this.progress;
     p.taskCounter += 1;
     this.currentSource = null;
-    const task = this.pickForced() ?? this.pickReview() ?? this.pickPractice();
-    p.recent = [...p.recent, `${task.stage}:${task.key}`].slice(-RECENT_SPAN);
+    const task = this.pickForced() ?? this.pickProfile() ?? this.pickReview() ?? this.pickPractice();
+    if (task.kind !== 'profile') p.recent = [...p.recent, `${task.stage}:${task.key}`].slice(-RECENT_SPAN);
     this.current = task;
     return task;
   }
 
+  /** A profile is answered with "OK": any index, it earns and counts nothing. */
   answer(task: Task, optionIndex: number, helped: boolean): AnswerResult {
     if (this.current?.id !== task.id) throw new Error('answer for a task that is not current');
     this.current = null;
     const p = this.progress;
-    p.lastAnswered = p.lastActive;
+    // Looking at a profile is no practice: the module stays due for a refresh.
+    if (task.kind !== 'profile') p.lastAnswered = p.lastActive;
     if (this.currentSource === 'forced') p.forced.shift();
     else if (this.currentSource) p.reviewQueue = p.reviewQueue.filter((r) => r !== this.currentSource);
     this.currentSource = null;
 
-    const ok = optionIndex === task.correctIndex;
+    const ok = task.kind === 'profile' || optionIndex === task.correctIndex;
     const result: AnswerResult = {
       ok, points: 0, starEarned: false, unlocked: [], secured: [], offerPause: false, streak: null, roundComplete: null,
     };
-    if (task.kind === 'example') return result;
+    if (task.kind === 'profile') {
+      p.profiles = [...p.profiles.filter((key) => key !== task.key), task.key];
+      p.profileSession = p.session;
+    }
+    p.afterProfile = task.kind === 'profile';
+    p.sinceShown = task.kind === 'example' || task.kind === 'profile' ? 0 : p.sinceShown + 1;
+    if (task.kind === 'example' || task.kind === 'profile') return result;
     if (!ok) this.scheduleReview(task);
 
     if (helped) {
@@ -415,6 +444,39 @@ export class Engine {
     return pick(fresh.length ? fresh : shown, this.rng);
   }
 
+  /** The keys explained in every profile stage, in the order of the last one. */
+  profileKeys(): string[] {
+    const stages = this.rules.profiles?.stages ?? [];
+    if (!stages.length || stages.some((s) => !this.stageState(s).unlocked)) return [];
+    // A key of a new step counts once its example was shown.
+    const waiting = new Set(this.progress.forced.map((f) => (f.pick === undefined ? '' : `${f.stage}:${exampleKeys(this.rules, f.stage)[f.pick]}`)));
+    const explained = (stage: number, key: string) => this.askedKeys(stage).includes(key) && !waiting.has(`${stage}:${key}`);
+    return this.askedKeys(stages[stages.length - 1]).filter((key) => stages.every((s) => explained(s, key)));
+  }
+
+  /**
+   * A profile between the tasks: one never shown as soon as its key is
+   * explained in every stage, and one per new session as a refresher, the
+   * one shown longest ago. Never right after an example or another profile.
+   */
+  private pickProfile(): Task | null {
+    const p = this.progress;
+    if (p.forced.length || p.sinceShown < PROFILE_GAP) return null;
+    const keys = this.profileKeys();
+    const fresh = keys.filter((key) => !p.profiles.includes(key));
+    if (!fresh.length && p.session <= p.profileSession) return null;
+    const key = fresh[0] ?? p.profiles.find((k) => keys.includes(k));
+    if (key === undefined) return null;
+    const stages = this.rules.profiles!.stages;
+    return { id: p.taskCounter, stage: stages[stages.length - 1], kind: 'profile', key, options: [], correctIndex: -1 };
+  }
+
+  /** Right after a profile, a question whose answer it just showed would be given away; also after leaving and coming back. */
+  private givenAway(stage: number, key: string): boolean {
+    const p = this.progress;
+    return p.afterProfile && this.rules.answer(stage, key) === p.profiles[p.profiles.length - 1];
+  }
+
   private pickReview(): Task | null {
     const p = this.progress;
     // Keys from an older version or a broken sync are dropped.
@@ -422,7 +484,7 @@ export class Engine {
     const last = p.recent[p.recent.length - 1];
     for (const item of p.reviewQueue) {
       if (item.dueAt > p.taskCounter || !this.stageState(item.stage).unlocked || last === `${item.stage}:${item.key}`) continue;
-      if (!this.askedKeys(item.stage).includes(item.key)) continue;
+      if (!this.askedKeys(item.stage).includes(item.key) || this.givenAway(item.stage, item.key)) continue;
       this.currentSource = item;
       return this.makeTask(item.stage, 'review', item.key);
     }
@@ -449,7 +511,9 @@ export class Engine {
 
   /** Not among the last tasks; keys not yet right in the window now and then first, so every one comes up. */
   private chooseKey(stage: number): string {
-    const keys = this.askedKeys(stage);
+    const asked = this.askedKeys(stage);
+    const open = asked.filter((k) => !this.givenAway(stage, k));
+    const keys = open.length ? open : asked;
     const recent = this.progress.recent;
     const right = new Set(this.stageState(stage).window.filter((a) => a.ok).map((a) => a.key));
     const notRecent = keys.filter((k) => !recent.includes(`${stage}:${k}`));

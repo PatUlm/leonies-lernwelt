@@ -44,6 +44,14 @@ export const IS_CONE = Object.fromEntries(
   Object.entries(FROM).map(([tree, from]) => [tree, tree === 'laerche' ? `Das sind Zapfen ${from}.` : `Das ist ein Zapfen ${from}.`]),
 ) as Record<Conifer, string>;
 
+/** The profile: needles and cone of one tree side by side. */
+export const THIS_IS: Record<Conifer, string> = {
+  tanne: 'Das ist die Tanne.',
+  fichte: 'Das ist die Fichte.',
+  kiefer: 'Das ist die Kiefer.',
+  laerche: 'Das ist die Lärche.',
+};
+
 export const QUESTIONS = {
   1: 'Welcher Nadelbaum hat solche Nadeln?',
   2: 'Welcher Nadelbaum hat solche Zapfen?',

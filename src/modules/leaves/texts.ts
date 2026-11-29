@@ -47,6 +47,16 @@ export const IS_FRUIT = Object.fromEntries(
   Object.entries(FROM).map(([tree, from]) => [tree, `Das ist eine Frucht ${from}.`]),
 ) as Record<Tree, string>;
 
+/** The profile: leaf and fruit of one tree side by side. */
+export const THIS_IS: Record<Tree, string> = {
+  ahorn: 'Das ist der Ahorn.',
+  eiche: 'Das ist die Eiche.',
+  kastanie: 'Das ist die Kastanie.',
+  linde: 'Das ist die Linde.',
+  birke: 'Das ist die Birke.',
+  buche: 'Das ist die Buche.',
+};
+
 export const QUESTIONS = {
   1: 'Von welchem Baum ist dieses Blatt?',
   2: 'Von welchem Baum ist diese Frucht?',

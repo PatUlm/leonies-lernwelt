@@ -1,6 +1,6 @@
 import { readJson, remove, writeJson } from '../storage';
 import {
-  MAX_MASTERY, MAX_REVIEWS, RECENT_SPAN, WINDOW, exampleKeys, freshProgress, stageNumbers, validKey,
+  MAX_MASTERY, MAX_REVIEWS, PROFILE_GAP, RECENT_SPAN, WINDOW, exampleKeys, freshProgress, stageNumbers, validKey,
   type Attempt, type ForcedTask, type Progress, type QuizRules, type ReviewItem, type StageState,
 } from './engine';
 
@@ -72,6 +72,8 @@ export function sanitizeProgress(rules: QuizRules, input: unknown, now: number):
     return at > 0 && validKey(rules, Number(v.slice(0, at)), v.slice(at + 1));
   };
 
+  const profileStages = rules.profiles?.stages ?? [];
+  const profileKeys = profileStages.length ? exampleKeys(rules, profileStages[profileStages.length - 1]) : [];
   const stored = Array.isArray(input.stages) ? input.stages : [];
   const round = isRecord(input.round) ? input.round : {};
   return {
@@ -90,6 +92,11 @@ export function sanitizeProgress(rules: QuizRules, input: unknown, now: number):
     correctStreak: num(input.correctStreak, 0),
     round: { tasks: num(round.tasks, 0), points: num(round.points, 0), correct: num(round.correct, 0) },
     trophies: num(input.trophies, 0),
+    // Progress from before the profiles: the first one comes at once.
+    profiles: [...new Set(list(input.profiles, profileKeys.length).filter((k): k is string => typeof k === 'string' && profileKeys.includes(k)))],
+    profileSession: num(input.profileSession, 0),
+    afterProfile: bool(input.afterProfile),
+    sinceShown: num(input.sinceShown, PROFILE_GAP),
   };
 }
 
