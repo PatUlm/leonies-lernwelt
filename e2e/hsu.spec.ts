@@ -11,6 +11,7 @@ type Review = { stage: number; key: string; dueAt: number };
 const COURSES = {
   tree: { file: 'tree', name: 'treeCourse', route: 'baum' },
   leaves: { file: 'leaves', name: 'leavesCourse', route: 'laubbaeume' },
+  conifers: { file: 'conifers', name: 'conifersCourse', route: 'nadelbaeume' },
   rules: { file: 'forestrules', name: 'forestRulesCourse', route: 'waldregeln' },
 } as const;
 
@@ -49,10 +50,10 @@ function option(page: Page, label: string) {
   return page.locator(`.quiz-answer[aria-label="${label}"]`);
 }
 
-test('the HSU area offers "Der Baum", "Laubbäume" and "Waldregeln"', async ({ page }) => {
+test('the HSU area offers "Der Baum", "Laubbäume", "Nadelbäume" and "Waldregeln"', async ({ page }) => {
   await startQuiz(page, 'tree');
   await page.goto('/#/hsu');
-  await expect(page.locator('.module-title')).toHaveText(['Der Baum', 'Laubbäume', 'Waldregeln']);
+  await expect(page.locator('.module-title')).toHaveText(['Der Baum', 'Laubbäume', 'Nadelbäume', 'Waldregeln']);
   await page.locator('.module-tile', { hasText: 'Laubbäume' }).click();
   await expect(page.locator('.leaves-card .leaf-svg')).toBeVisible();
 });
@@ -118,6 +119,51 @@ test('Laubbäume, stage 2: a fruit mixed up is explained', async ({ page }) => {
   await expect(page.locator('.message')).toHaveText(
     'Grüne, stachelige Hülle, darin eine braune, glänzende Kastanie. Bucheckern sind braun und haben drei Kanten: die Buche.',
   );
+});
+
+test('Nadelbäume starts with the pine: a twig with needles, one tree, the right one lights up', async ({ page }) => {
+  await startQuiz(page, 'conifers');
+  await expect(page.locator('.conifers-card .needle-svg')).toBeVisible();
+  await expect(page.locator('.message')).toHaveText('Lange, spitze Nadeln, immer zu zweit: die Kiefer. Die richtige Antwort ist …');
+  await expect(page.locator('.quiz-answer')).toHaveCount(1);
+  await expect(page.locator('.quiz-answer.suggested')).toHaveAttribute('aria-label', 'die Kiefer', { timeout: 10_000 });
+  await page.locator('.quiz-answer.suggested').click();
+  await expect(page.locator('.message')).toHaveText('Genau! Das sind Nadeln von der Kiefer.');
+});
+
+test('Nadelbäume: the fir stands next to the spruce; help says how to tell its needles', async ({ page }) => {
+  await startQuiz(page, 'conifers', [{ stage: 1, key: 'tanne', dueAt: 0 }]);
+  await expect(page.locator('.message')).toHaveText('Welcher Nadelbaum hat solche Nadeln?');
+  await expect(page.locator('.quiz-show')).toHaveAttribute('aria-label', 'Ein Zweig mit Nadeln');
+  await expect(option(page, 'die Fichte')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Hilfe' }).click();
+  await expect(page.locator('.message')).toHaveText('Flache, weiche Nadeln mit zwei weißen Linien unten: die Tanne.');
+  await option(page, 'die Tanne').click();
+  await expect(page.locator('.message')).toHaveText('Gemeinsam geschafft! Das sind Nadeln von der Tanne.');
+});
+
+test('Nadelbäume, stage 2: a cone mixed up is explained', async ({ page }) => {
+  await startQuiz(page, 'conifers', [{ stage: 2, key: 'fichte', dueAt: 0 }]);
+  await expect(page.locator('.message')).toHaveText('Welcher Nadelbaum hat solche Zapfen?');
+  await expect(page.locator('.cone-svg')).toBeVisible();
+  await option(page, 'die Tanne').click();
+  await expect(page.locator('.message')).toHaveText(
+    'Der Zapfen steht aufrecht wie eine Kerze: die Tanne. Ein langer Zapfen, der nach unten hängt: die Fichte.',
+  );
+  await expect(option(page, 'die Fichte')).toHaveClass(/correct/);
+});
+
+test('Nadelbäume, stage 3: no tree while asked; the needles come with the answer, help takes one tree away', async ({ page }) => {
+  await startQuiz(page, 'conifers', [{ stage: 3, key: 'l1', dueAt: 0 }]);
+  await expect(page.locator('.message')).toHaveText('Welcher Nadelbaum wirft im Herbst seine Nadeln ab?');
+  await expect(page.locator('.quiz-show')).toHaveAttribute('aria-label', 'Ein Nadelwald');
+  await expect(page.locator('.needle-svg')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Hilfe' }).click();
+  await expect(page.locator('.quiz-answer:disabled')).toHaveCount(1);
+  await option(page, 'die Lärche').click();
+  await expect(page.locator('.message')).toHaveText('Gemeinsam geschafft! Nur die Lärche wirft im Herbst ihre Nadeln ab.');
+  await expect(page.locator('.quiz-show')).toHaveAttribute('aria-label', 'Nadeln: die Lärche');
+  await expect(page.locator('.needle-svg')).toBeVisible();
 });
 
 test('Waldregeln starts with the path: a scene, one rule card, the right one lights up', async ({ page }) => {

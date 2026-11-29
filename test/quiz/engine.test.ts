@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { conifersCourse } from '../../src/modules/conifers/course';
 import { leavesCourse } from '../../src/modules/leaves/course';
 import { forestRulesCourse } from '../../src/modules/forestrules/course';
 import { treeCourse } from '../../src/modules/tree/course';
@@ -13,7 +14,9 @@ import { statsFromProgress } from '../../src/shared/quiz/stats';
 import { seeded } from '../rng';
 
 const T0 = 1_700_000_000_000;
-const COURSES: [string, QuizCourse][] = [['Der Baum', treeCourse], ['Laubbäume', leavesCourse], ['Waldregeln', forestRulesCourse]];
+const COURSES: [string, QuizCourse][] = [
+  ['Der Baum', treeCourse], ['Laubbäume', leavesCourse], ['Nadelbäume', conifersCourse], ['Waldregeln', forestRulesCourse],
+];
 
 /** Answers `n` tasks (examples always right), right unless `wrong` says otherwise. */
 function play(engine: Engine, n: number, wrong: (t: Task) => boolean = () => false, now = T0, helped = false): Task[] {
@@ -180,13 +183,13 @@ describe.each(COURSES)('quiz course %s', (_name, course) => {
     play(engine, 30, (t) => t.id % 3 === 0);
     const stored = JSON.parse(JSON.stringify(engine.progress));
     expect(sanitizeProgress(course, stored, T0)).toEqual(engine.progress);
-    stored.reviewQueue.push({ stage: 1, key: 'tanne', dueAt: 0 }, { stage: 9, key: exampleKeys(course, 1)[0], dueAt: 0 });
-    stored.recent.push('1:tanne');
-    stored.stages[0].window.push({ ok: true, key: 'tanne' });
+    stored.reviewQueue.push({ stage: 1, key: 'palme', dueAt: 0 }, { stage: 9, key: exampleKeys(course, 1)[0], dueAt: 0 });
+    stored.recent.push('1:palme');
+    stored.stages[0].window.push({ ok: true, key: 'palme' });
     const clean = sanitizeProgress(course, stored, T0);
     expect(clean.reviewQueue).toEqual(engine.progress.reviewQueue);
-    expect(clean.recent.every((r) => !r.includes('tanne'))).toBe(true);
-    expect(clean.stages[0].window.every((a) => a.key !== 'tanne')).toBe(true);
+    expect(clean.recent.every((r) => !r.includes('palme'))).toBe(true);
+    expect(clean.stages[0].window.every((a) => a.key !== 'palme')).toBe(true);
     expect(sanitizeProgress(course, { version: 7 }, T0)).toEqual(freshProgress(course, T0));
     expect(sanitizeProgress(course, null, T0).stages[0].unlocked).toBe(true);
   });
@@ -213,6 +216,46 @@ describe('Der Baum', () => {
     const tasks = playAll(treeCourse, 21).filter((t) => t.stage === 1 && t.kind !== 'example' && t.key === 'rinde');
     expect(tasks.length).toBeGreaterThan(0);
     for (const t of tasks) expect(t.options).toContain('stamm');
+  });
+});
+
+describe('Nadelbäume', () => {
+  it('puts the fir next to the spruce by needles and by cone once both are explained', () => {
+    const tasks = playAll(conifersCourse, 40).filter((t) => t.stage < 3 && t.kind !== 'example');
+    const firs = tasks.filter((t) => t.key === 'tanne');
+    expect(new Set(firs.map((t) => t.stage))).toEqual(new Set([1, 2]));
+    for (const t of firs) expect(t.options).toContain('fichte');
+    const spruces = tasks.filter((t) => t.key === 'fichte');
+    // By needles the fir comes last: next to the spruce from then on.
+    const firShown = tasks.findIndex((t) => t.stage === 1 && t.key === 'tanne');
+    for (const t of spruces.filter((task) => task.stage === 2 || tasks.indexOf(task) > firShown)) expect(t.options).toContain('tanne');
+    expect(spruces.some((t) => t.stage === 1 && tasks.indexOf(t) > firShown)).toBe(true);
+  });
+
+  it('counts stage 3 as learnt only with every fact right, also the one of the larch', () => {
+    const lost = (t: Task) => t.stage === 3 && t.key === 'l1';
+    const engine = new Engine(conifersCourse, freshProgress(conifersCourse, T0), seeded(42));
+    reach(engine, 3);
+    // The larch always wrong, then right with help: never in the window.
+    for (let i = 0; i < 300; i++) {
+      engine.touch(T0);
+      const t = engine.nextTask();
+      const wrong = t.kind !== 'example' && lost(t);
+      engine.answer(t, wrong ? (t.correctIndex + 1) % t.options.length : t.correctIndex, wrong);
+    }
+    expect(engine.stageState(3).mastery).toBeGreaterThanOrEqual(READY_MASTERY);
+    expect(engine.stageState(3).ready).toBe(false);
+    play(engine, 40);
+    expect(engine.stageState(3).ready).toBe(true);
+  });
+
+  it('asks stage 3 for the tree, never the pine where the needles of the spruce sting', () => {
+    const tasks = playAll(conifersCourse, 41).filter((t) => t.stage === 3);
+    expect(new Set(tasks.map((t) => t.key))).toEqual(new Set(['l1', 't1', 'k1', 'f1', 't2', 'k2', 'f2']));
+    for (const t of tasks) expect(t.options[t.correctIndex]).toBe(conifersCourse.answer(3, t.key));
+    const sting = tasks.filter((t) => t.key === 'f2' && t.kind !== 'example');
+    expect(sting.length).toBeGreaterThan(0);
+    for (const t of sting) expect([...t.options].sort()).toEqual(['fichte', 'laerche', 'tanne']);
   });
 });
 

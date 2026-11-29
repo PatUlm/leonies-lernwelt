@@ -2306,7 +2306,7 @@ a.area-card:active {
   }
 }
 
-/* ---------- HSU quiz: Der Baum, Laubbäume ---------- */
+/* ---------- HSU quiz: Der Baum, Laubbäume, Nadelbäume ---------- */
 
 .quiz-show {
   display: flex;
@@ -2317,23 +2317,32 @@ a.area-card:active {
 
 .tree-svg,
 .leaf-svg,
-.fruit-svg {
+.fruit-svg,
+.needle-svg,
+.cone-svg,
+.forest-svg {
   display: block;
   width: auto;
   max-width: 100%;
   height: clamp(200px, 36vh, 380px);
 }
 
-/* A leaf or fruit alone is square: a little smaller than the wide tree. */
+/* A leaf, fruit, needle twig or cone alone is square: a little smaller than the wide tree. */
 .leaf-svg,
-.fruit-svg {
+.fruit-svg,
+.needle-svg,
+.cone-svg,
+.forest-svg {
   height: clamp(180px, 32vh, 320px);
 }
 
 @media (max-width: 600px) {
   .tree-svg,
   .leaf-svg,
-  .fruit-svg {
+  .fruit-svg,
+  .needle-svg,
+  .cone-svg,
+  .forest-svg {
     height: clamp(170px, 30vh, 300px);
   }
 }
@@ -2341,7 +2350,10 @@ a.area-card:active {
 @media (orientation: landscape) and (max-height: 500px) {
   .tree-svg,
   .leaf-svg,
-  .fruit-svg {
+  .fruit-svg,
+  .needle-svg,
+  .cone-svg,
+  .forest-svg {
     height: min(200px, 52vh);
   }
 }

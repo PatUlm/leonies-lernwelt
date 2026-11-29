@@ -5,6 +5,16 @@ Alle nennenswerten Änderungen an Leonies Lernwelt. Das Format folgt
 Releases eine Kalenderversion `YYYY.MM.MICRO` (siehe [DEPLOY.md](DEPLOY.md)) und den
 Git-Tag `v<Version>`; ältere Einträge sind nach Datum gegliedert.
 
+## 2026.11.11 – 2026-11-29
+
+### Neu
+
+- **HSU: Nadelbäume:** Neues Modul nach dem Arbeitsblatt „Nadelbäume“ mit Tanne, Fichte, Kiefer
+  und Lärche. Stufe 1 zeigt einen Zweig mit Nadeln und fragt nach dem Baum, Stufe 2 einen Zapfen
+  am Zweig. Stufe 3 fragt sieben Besonderheiten vom Blatt ab („Welcher Nadelbaum wirft im Herbst
+  seine Nadeln ab?“); das Bild des Baumes kommt dort erst mit der Antwort. Tanne und Fichte stehen
+  bewusst nebeneinander, sobald beide erklärt sind.
+
 ## 2026.11.10 – 2026-11-24
 
 ### Geändert

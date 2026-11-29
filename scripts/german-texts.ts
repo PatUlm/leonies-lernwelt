@@ -30,6 +30,7 @@ import { Engine as NotesEngine, STAGES as NOTES_STAGES, exampleKeys, freshProgre
 import {
   LISTEN_INTRO, LOOKS, MISSING, PRAISE, QUESTIONS, ROW_FULL, ROW_HELP, RULES, TOO_LONG, TOO_SHORT, explanation as notesExample,
 } from '../src/modules/notes/texts';
+import { conifersCourse } from '../src/modules/conifers/course';
 import { forestRulesCourse } from '../src/modules/forestrules/course';
 import { leavesCourse } from '../src/modules/leaves/course';
 import { treeCourse } from '../src/modules/tree/course';
@@ -158,7 +159,7 @@ export function germanTexts(): GermanText[] {
   add('Noten: Anhören', ...LISTEN_INTRO);
 
   // HSU: every message of a quiz is made of fixed sentences; a mistake repeats sentences of examples and help.
-  for (const course of [treeCourse, leavesCourse, forestRulesCourse]) {
+  for (const course of [treeCourse, leavesCourse, conifersCourse, forestRulesCourse]) {
     const progress = freshQuiz(course, Date.now());
     progress.stages.forEach((s) => Object.assign(s, { unlocked: true, steps: 9 }));
     const quiz = new QuizEngine(course, progress);

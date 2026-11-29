@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { conifersCourse } from '../../src/modules/conifers/course';
+import { FACTS as CONIFER_FACTS, FACT_STEPS, FIRST_FACT } from '../../src/modules/conifers/content';
 import { leavesCourse } from '../../src/modules/leaves/course';
 import { forestRulesCourse } from '../../src/modules/forestrules/course';
 import { treeCourse } from '../../src/modules/tree/course';
@@ -24,7 +26,9 @@ function sentences(text: string[]): number {
   return text.filter((t) => t !== ANSWER_FOLLOWS).join(' ').split(/(?<=[.!?])\s+/).filter(Boolean).length;
 }
 
-describe.each([['Der Baum', treeCourse], ['Laubbäume', leavesCourse], ['Waldregeln', forestRulesCourse]] as const)('texts of %s', (_name, course) => {
+describe.each([
+  ['Der Baum', treeCourse], ['Laubbäume', leavesCourse], ['Nadelbäume', conifersCourse], ['Waldregeln', forestRulesCourse],
+] as const)('texts of %s', (_name, course) => {
   const tasks = allTasks(course);
 
   it('explain in at most two short sentences before the answer', () => {
@@ -79,6 +83,37 @@ describe('Der Baum texts', () => {
     for (const key of exampleKeys(treeCourse, 2)) {
       expect(FACTS[key as FactKey].question).toMatch(/^Welcher Teil /);
     }
+  });
+});
+
+describe('Nadelbäume texts', () => {
+  it('explain a wrong tree in stage 3 only with a fact explained before any second one', () => {
+    const firsts = new Set<string>(Object.values(FIRST_FACT));
+    const seconds = FACT_STEPS.flat().filter((key) => !firsts.has(key));
+    for (const second of seconds) {
+      const tree = CONIFER_FACTS[second].tree;
+      expect(FACT_STEPS.flat().indexOf(FIRST_FACT[tree])).toBeLessThan(FACT_STEPS.flat().indexOf(second));
+    }
+    const t = allTasks(conifersCourse).find((task) => task.stage === 3 && task.key === 'k2')!;
+    expect(conifersCourse.mistake(t, 'tanne')).toEqual([
+      'Die Tanne ist beliebt als Christbaum.', 'Die Zapfen der Kiefer können sich öffnen und schließen.',
+    ]);
+  });
+
+  it('shows no tree in stage 3 before the answer, then its needles or its cone', () => {
+    for (const t of allTasks(conifersCourse).filter((task) => task.stage === 3 && task.kind === 'practice')) {
+      const open = conifersCourse.card(t, false);
+      expect(open.label).toBe('Ein Nadelwald');
+      expect(open.html).not.toMatch(/needle-svg/);
+      const { label, html } = conifersCourse.card(t, true);
+      expect(label).toContain(conifersCourse.option(3, t.options[t.correctIndex]).label);
+      expect(html).toMatch(CONIFER_FACTS[t.key as keyof typeof CONIFER_FACTS].shows === 'cone' ? /^<svg[^>]*cone-svg/ : /^<svg[^>]*needle-svg/);
+    }
+  });
+
+  it('names the two cones of the larch in the plural', () => {
+    const t = allTasks(conifersCourse).find((task) => task.stage === 2 && task.key === 'laerche')!;
+    expect(conifersCourse.confirmation('Richtig!', t)).toEqual(['Richtig!', 'Das sind Zapfen von der Lärche.']);
   });
 });
 

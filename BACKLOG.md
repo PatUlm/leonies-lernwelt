@@ -105,6 +105,20 @@ Vom Game-Designer bewusst für später vorgesehen; alles steht auf den Arbeitsbl
 - **Neue Formen:** Blatt und Frucht zuordnen, auf den Baum tippen statt drei Knöpfe, „Erst
   sagen, dann aufdecken“.
 
+## HSU: Nadelbäume
+
+Mit dem Game-Designer für nach der ersten Version vorgesehen; alles steht auf dem Arbeitsblatt
+„Nadelbäume“:
+
+- **Die Form des ganzen Baumes:** Tanne, Fichte und Lärche sind als flache Umrisse kaum
+  zuverlässig zu unterscheiden; nur die Kiefer (Nadeln nur in der oberen Hälfte) fällt auf.
+  Eher als Bild beim Aufdecken in Stufe 3 oder im Thema „Laub- oder Nadelbaum“.
+- **„Weich“ als eigene Frage:** trifft laut Blatt auf Tanne und Lärche zu, ist also nicht
+  eindeutig; steht in den Sätzen zu den Nadeln beider Bäume.
+- **„Wachsstreifen“** als Fachwort für die zwei weißen Linien der Tannennadel.
+- **Abfallende Schuppen und offene oder geschlossene Zapfen als Bild:** Tannenzapfen, der
+  zerfällt; Kiefernzapfen bei Regen und bei Sonne.
+
 ## HSU: Waldregeln
 
 Mit dem Game-Designer für nach der ersten Version vorgesehen:

@@ -9,8 +9,8 @@ Zeigeruhr zu lesen. Daneben löst sie in **„Umkehraufgaben“** Platzhalterauf
 „__ + 23 = 90“ rückwärts. In Deutsch übt **„Der, die, das“** Nomen mit bestimmtem und unbestimmtem
 Artikel. In Musik lernt sie mit **„Notenwerte“**, wie lange halbe, Viertel- und
 Achtelnoten dauern – ihre eigene Idee. In HSU geht es um den Wald: **„Der Baum“** (Teile des
-Baumes und ihre Aufgaben), **„Laubbäume“** (Bäume an Blatt und Frucht erkennen) und
-**„Waldregeln“**. In Englisch
+Baumes und ihre Aufgaben), **„Laubbäume“** (Bäume an Blatt und Frucht erkennen),
+**„Nadelbäume“** (Bäume an Nadeln und Zapfen erkennen) und **„Waldregeln“**. In Englisch
 lernt **„Farben, Zahlen, Tiere“** die ersten englischen Wörter. Weitere Module folgen.
 
 **Ausprobieren:** [lernwelt.nieda.de](https://lernwelt.nieda.de)
@@ -56,7 +56,7 @@ auch ohne Internet. Auf dem iPad: Teilen → „Zum Home-Bildschirm“.
 | Mathe | Lolli | Die Uhr, Umkehraufgaben |
 | Deutsch | Bonbon | Der, die, das |
 | Musik | Cupcake | Notenwerte |
-| HSU – Heimat- und Sachunterricht | Gummibärchen | Der Baum, Laubbäume, Waldregeln |
+| HSU – Heimat- und Sachunterricht | Gummibärchen | Der Baum, Laubbäume, Nadelbäume, Waldregeln |
 | Englisch | Schokolade | Farben, Zahlen, Tiere; How many? |
 
 Auf der Startseite wählt man zuerst den Bereich, dann das Modul. Ein grünes Schild
@@ -436,13 +436,13 @@ Die nächste Stufe öffnet sich nach zehn selbstständig richtigen Antworten, vo
 acht von zehn stimmen und bei denen jede Note dabei war. Ein Durchgang hat zehn Aufgaben;
 Abzeichen, Sterne und Pokale funktionieren wie bei „Der, die, das“.
 
-## HSU: Der Baum, Laubbäume und Waldregeln
+## HSU: Der Baum, Laubbäume, Nadelbäume und Waldregeln
 
-Nach Leonies Arbeitsblättern zum Thema **Wald** (Klasse 3). Beide Module stellen eine Frage zu
+Nach Leonies Arbeitsblättern zum Thema **Wald** (Klasse 3). Die Module stellen eine Frage zu
 einem Bild mit drei Antworten und folgen derselben Grundregel: **Abgefragt wird nur, was vorher
 erklärt wurde**; neue Fragen einer Stufe kommen in kleinen Gruppen, jede mit ihrem Beispiel.
 Ähnliches steht bewusst nebeneinander (Ast und Zweig, Stamm und Rinde, Linde und Birke, Kastanie
-und Buche), aber erst, wenn beides erklärt ist.
+und Buche, Tanne und Fichte), aber erst, wenn beides erklärt ist.
 
 **Der Baum** zeigt einen Laubbaum mit aufgeschnittener Erde. Ein Teil ist kräftig mit blauem
 Rand markiert, der Rest blass; eine Linie führt wie auf dem Arbeitsblatt zu einem Kästchen.
@@ -460,6 +460,20 @@ Stufe 2 und 3 nimmt sie eine falsche Antwort weg.
 Buche. Stufe 1 fragt zum Blatt den Baum (erst die drei unverwechselbaren, dann Linde, Birke und
 Buche), Stufe 2 zur Frucht. Hilfe und Fehlererklärung sagen, woran man es erkennt: „Das Blatt
 sieht aus wie ein Herz: die Linde.“ Blattform und Blattrand als Fachwörter folgen später.
+
+**Nadelbäume** kennt die vier Bäume vom Blatt „Nadelbäume“: Tanne, Fichte, Kiefer und Lärche.
+Alle Nadeln haben dasselbe Grün, alle Zweige dieselbe Neigung, und die Zapfen hängen an einem
+kahlen Zweig – so verrät nur das Merkmal den Baum.
+
+| Stufe | Aufgabe | Bild |
+|:-:|---|---|
+| 1 | Welcher Nadelbaum hat solche Nadeln? | Zweig mit Nadeln: erst Kiefer, Lärche und Fichte, zuletzt die Tanne; Tanne und Fichte mit einer vergrößerten Nadel |
+| 2 | Welcher Nadelbaum hat solche Zapfen? | Zapfen am Zweig, in echtem Größenverhältnis: erst Fichte, Tanne und Kiefer, zuletzt die Lärche |
+| 3 | Welcher Nadelbaum wirft im Herbst seine Nadeln ab? (sieben Besonderheiten) | ein Nadelwald aus Zeichen-Bäumen; Nadeln oder Zapfen des Baumes erst nach der Antwort |
+
+Die Hilfe sagt in Stufe 1 und 2, woran man es erkennt („Lange, spitze Nadeln, immer zu zweit: die
+Kiefer.“); in Stufe 3 nimmt sie eine falsche Antwort weg. Bei „Bei welchem Nadelbaum stechen die
+Nadeln?“ steht die Kiefer nie zur Wahl, weil das Blatt auch ihre Nadeln „spitz“ nennt.
 
 **Waldregeln** nach dem Blatt „Unsere Waldregeln“. Stufe 1 zeigt eine Szene und fragt nach der
 Regel („Ich bleibe auf dem Weg.“, „Ich verhalte mich leise.“ …, zuletzt „Ich nehme Rücksicht.“);
