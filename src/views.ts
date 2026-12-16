@@ -1,7 +1,7 @@
 import { AREAS, collectModules, isMastered, newModules, pickRecommendation, sortAreas, type Area, type ModuleEntry } from './areas';
 import type { LearningModule } from './modules/types';
 import { appTitle } from './config';
-import { STATUS_ICONS } from './shared/candy';
+import { STATUS_ICONS, filledSweet } from './shared/candy';
 import { TROPHY_BRONZE, TROPHY_GOLD, TROPHY_SILVER, medal, plainStar, skyLayer, trophy } from './shared/decor';
 import { escapeHtml } from './shared/html';
 import { canInstall, onInstallChange, promptInstall } from './shared/install';
@@ -218,19 +218,10 @@ export function renderDashboard(app: HTMLElement, rerender: () => void): () => v
   };
 }
 
-/**
- * The module's sweets in the area's colour, each filled like a clock hand
- * sweeping round (around the sweet's head) as far as its goals are secure.
- */
+/** The module's sweets in the area's colour, each filled as far as its goals are secure. */
 function goalCandies(entry: ModuleEntry): string {
   const { area } = entry;
-  return entry.stats.goals.sweets.map((fill) => {
-    const mask = `conic-gradient(at 50% 38%, #000 ${Math.round(fill * 360)}deg, transparent 0)`;
-    const filled = fill > 0 && fill < 1
-      ? `<span class="goal-fill" style="-webkit-mask-image: ${mask}; mask-image: ${mask}">${area.candy(area.color)}</span>`
-      : fill >= 1 ? `<span class="goal-fill">${area.candy(area.color)}</span>` : '';
-    return `<span class="goal${fill >= 1 ? ' done' : ''}">${area.candy('#e7e2da')}${filled}</span>`;
-  }).join('');
+  return entry.stats.goals.sweets.map((fill) => filledSweet(area.candy, area.color, fill)).join('');
 }
 
 export function renderArea(app: HTMLElement, area: Area): void {

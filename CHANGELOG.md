@@ -5,6 +5,20 @@ Alle nennenswerten Änderungen an Leonies Lernwelt. Das Format folgt
 Releases eine Kalenderversion `YYYY.MM.MICRO` (siehe [DEPLOY.md](DEPLOY.md)) und den
 Git-Tag `v<Version>`; ältere Einträge sind nach Datum gegliedert.
 
+## 2026.12.1 – 2026-12-16
+
+### Neu
+
+- **Mathe: Die Uhr 2:** Eine Prüfung zu „Die Uhr“, ohne Erklärungen und ohne Vorlesen. Ein
+  Durchgang hat 18 Aufgaben, je drei hintereinander von sechs Arten: die Uhrzeit von der
+  Zeigeruhr mit „Vormittag“ oder „Nachmittag“ im 24-Stunden-Format eintippen, die Zeiger nach
+  der Digitaluhr stellen, „Viertel nach“, „halb“ oder „Viertel vor“ mit der Stunde wählen
+  (einmal von der Digitaluhr, einmal von der Zeigeruhr), die Minuten zwischen zwei Uhren
+  tippen und eine Uhrzeit „20 Minuten später“ oder „10 Minuten früher“ einstellen. Jede
+  Aufgabe hat einen zweiten Versuch, danach steht die Lösung da; als richtig zählt nur der
+  erste. Sechs Süßigkeiten füllen sich je fehlerfreiem Block um ein Drittel, am Ende zeigt
+  der Pokal das Ergebnis jeder Art.
+
 ## 2026.11.12 – 2026-11-29
 
 ### Neu

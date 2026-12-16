@@ -958,7 +958,8 @@ a.area-card:active {
 
 .clock-game,
 .word-game,
-.calc-game {
+.calc-game,
+.exam-game {
   height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2926,7 +2927,8 @@ a.area-card:active {
 @media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
   .clock-game .sky .bob,
   .word-game .sky .bob,
-  .calc-game .sky .bob {
+  .calc-game .sky .bob,
+  .exam-game .sky .bob {
     display: none;
   }
 }
@@ -3029,7 +3031,8 @@ a.area-card:active {
 @media (orientation: landscape) and (max-height: 500px) {
   .clock-game,
   .word-game,
-  .calc-game {
+  .calc-game,
+  .exam-game {
     grid-template-columns: minmax(0, 42%) minmax(0, 1fr) auto;
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
     column-gap: 14px;
@@ -3111,7 +3114,8 @@ a.area-card:active {
 
   .clock-wrap,
   .word-card,
-  .calc-card {
+  .calc-card,
+  .exam-board {
     grid-column: 1;
     grid-row: 1 / 6;
     width: 100%;
@@ -3217,6 +3221,543 @@ a.area-card:active {
 
   .toast {
     top: 12px;
+  }
+}
+
+/* ---------- Die Uhr 2 (exam) ---------- */
+
+/* The bar counts 18 tasks; the lines part it into the six blocks. */
+.exam-game .round-track {
+  position: relative;
+}
+
+.exam-game .round-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(100% / 6 - 3px),
+    rgba(30, 58, 95, 0.4) calc(100% / 6 - 3px),
+    rgba(30, 58, 95, 0.4) calc(100% / 6)
+  );
+}
+
+/* Clocks, the digital time and the arrow: whatever the kind of task shows. */
+.exam-board {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 140px;
+  max-width: 680px;
+  max-height: 680px;
+}
+
+.board-type24,
+.board-setDigital {
+  flex-direction: column;
+}
+
+/* Two clocks side by side share the width: as wide as the answers, which "Weiter" in landscape leaves free. */
+.board-span,
+.board-shift {
+  max-width: 760px;
+}
+
+.exam-clock {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The clock to set stands out, the given one next to it stays calm. */
+.exam-clock.setting .clock-rim {
+  fill: var(--hour);
+}
+
+.exam-clock.setting .clock {
+  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
+}
+
+.exam-clock.fixed .clock-rim {
+  fill: #94a3b8;
+}
+
+.exam-clock.ok .clock-rim {
+  fill: var(--good);
+}
+
+.exam-clock.shown .clock-rim {
+  fill: var(--accent);
+}
+
+.half-word {
+  flex: none;
+  margin: 0;
+  padding: 4px 22px;
+  border-radius: 999px;
+  border: 3px solid #fde68a;
+  background: var(--card);
+  font-size: clamp(22px, 3.4vw, 30px);
+  font-weight: 800;
+}
+
+.digital {
+  flex: none;
+  padding: 4px 24px;
+  border-radius: 18px;
+  border: 4px solid #0f2238;
+  background: var(--ink);
+  color: #fff;
+  font-size: clamp(40px, 9vw, 72px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+}
+
+.board-phraseDigital .digital {
+  font-size: clamp(56px, 14vw, 110px);
+}
+
+/* Between two clocks: the arrow, in the shift task with "20 Minuten später" above it. */
+.exam-mid {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.exam-arrow {
+  display: block;
+  width: clamp(44px, 8vw, 72px);
+  height: auto;
+}
+
+.shift-pill {
+  max-width: 7.5em;
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 3px solid #fde68a;
+  background: var(--card);
+  text-align: center;
+  font-size: clamp(17px, 2.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.shift-pill strong {
+  display: block;
+  font-weight: 800;
+  font-size: 1.15em;
+}
+
+.shift-pill .later {
+  color: var(--hour);
+}
+
+.shift-pill .earlier {
+  color: #c2410c;
+}
+
+.answers.exam-answers {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.exam-answers .time-unit {
+  margin-left: 6px;
+}
+
+.time-display.ok .time-field {
+  border-color: var(--good);
+  background: var(--good-bg);
+}
+
+.time-display.shown .time-field {
+  border-color: var(--accent);
+  background: #fef3c7;
+}
+
+/* "Viertel vor" and the hour: the sentence she builds, the three words, the twelve hours. */
+.phrase-line {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.phrase-line .build-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+}
+
+.phrase-line .build-slot:first-child {
+  min-width: 6.4em;
+}
+
+/* Her first answer, while she chooses again. */
+.build-slot.faded {
+  opacity: 0.45;
+}
+
+.phrase-words,
+.phrase-hours {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.phrase-words {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.phrase-hours {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.answer.phrase-word,
+.answer.phrase-hour {
+  min-height: 58px;
+  padding: 4px;
+}
+
+.answer.phrase-word {
+  font-size: clamp(19px, 3vw, 26px);
+}
+
+.answer.phrase-hour {
+  font-size: clamp(24px, 3.4vw, 30px);
+}
+
+.answer.selected {
+  border-color: var(--hour);
+  background: #dbeafe;
+  box-shadow: 0 5px 0 var(--hour);
+}
+
+/* A new block: its number and name over the whole screen for a moment. */
+.block-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  background: rgba(253, 246, 236, 0.94);
+  text-align: center;
+}
+
+.banner-count {
+  font-size: clamp(22px, 3.4vw, 30px);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.banner-name {
+  padding: 0 16px;
+  font-size: clamp(32px, 6vw, 52px);
+  font-weight: 800;
+}
+
+/* The round's result: a sweet, the kind and its three tasks per line. */
+.exam-results {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 18px;
+}
+
+.exam-results th,
+.exam-results td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #eee4d6;
+  vertical-align: middle;
+}
+
+.exam-results th {
+  font-weight: 700;
+}
+
+.exam-results tr.gained th {
+  color: var(--good);
+}
+
+.exam-sweet .goal {
+  display: block;
+}
+
+.exam-sweet .goal svg {
+  width: 34px;
+}
+
+.exam-note {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 800;
+}
+
+.exam-dots {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.exam-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 3px solid #cbd5e1;
+  background: #f1f5f9;
+  vertical-align: middle;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.exam-dot.first {
+  border-color: var(--good);
+  background: var(--good);
+  color: #fff;
+}
+
+.exam-dot.first::after {
+  content: '✓';
+}
+
+.exam-dot.second {
+  border-color: var(--accent);
+  background: #fde68a;
+}
+
+.exam-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.exam-legend .exam-dot {
+  width: 18px;
+  height: 18px;
+  margin: 0 2px 0 0;
+  border-width: 2px;
+  font-size: 10px;
+}
+
+/* Should a screen be too short for a task after all, the stage scrolls instead of cutting it off. */
+.exam-game .stage {
+  overflow-y: auto;
+  justify-content: safe center;
+}
+
+.board-phraseDigital {
+  min-height: 90px;
+}
+
+/* Wide landscape: "Weiter" stands fixed at the right edge, so two clocks keep clear of it. */
+@media (orientation: landscape) and (min-width: 900px) {
+  .board-span,
+  .board-shift {
+    max-width: min(760px, 100vw - 400px);
+  }
+}
+
+/* Wide but short (a small laptop, a tablet with a keyboard): the twelve hours in one row. */
+@media (orientation: landscape) and (min-width: 900px) and (max-height: 700px) {
+  .phrase-hours {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+  }
+
+  .phrase-line .build-slot {
+    min-height: 44px;
+  }
+
+  .answer.phrase-word,
+  .answer.phrase-hour {
+    min-height: 46px;
+  }
+}
+
+/* Phone portrait: the clock to set needs the width, so the given one sits above it. */
+@media (max-width: 600px) {
+  .board-shift {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .board-shift .exam-clock.fixed {
+    flex: 0 0 30%;
+  }
+
+  .board-shift .exam-mid {
+    flex-direction: row;
+  }
+
+  .board-shift .exam-arrow {
+    width: 40px;
+    transform: rotate(90deg);
+  }
+
+  .shift-pill {
+    max-width: none;
+  }
+
+  .shift-pill strong {
+    display: inline;
+  }
+
+  .answer.phrase-word,
+  .answer.phrase-hour {
+    min-height: 50px;
+  }
+
+  .phrase-words,
+  .phrase-hours {
+    gap: 8px;
+  }
+
+  /* Six lines below the trophy have to fit the phone's height. */
+  .exam-game .dialog .trophy svg {
+    width: 84px;
+  }
+
+  .exam-results {
+    font-size: 15px;
+  }
+
+  .exam-results th,
+  .exam-results td {
+    padding: 3px 4px;
+  }
+
+  .exam-sweet .goal svg {
+    width: 26px;
+  }
+
+  .exam-dot {
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    font-size: 13px;
+  }
+}
+
+/* Phone landscape: the board is the left column, so two clocks stand above each other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .exam-board {
+    gap: 4px;
+  }
+
+  .board-span,
+  .board-shift {
+    flex-direction: column;
+  }
+
+  .board-shift .exam-clock.fixed {
+    flex: 0 0 34%;
+  }
+
+  .board-span .exam-mid,
+  .board-shift .exam-mid {
+    flex-direction: row;
+  }
+
+  .board-span .exam-arrow,
+  .board-shift .exam-arrow {
+    width: 30px;
+    transform: rotate(90deg);
+  }
+
+  .shift-pill {
+    max-width: none;
+    padding: 2px 10px;
+    border-width: 2px;
+    font-size: 15px;
+  }
+
+  .shift-pill strong {
+    display: inline;
+  }
+
+  .half-word {
+    padding: 0 14px;
+    font-size: 18px;
+  }
+
+  .digital {
+    padding: 0 14px;
+    font-size: 34px;
+  }
+
+  .board-phraseDigital .digital {
+    font-size: 54px;
+  }
+
+  .phrase-line .build-slot {
+    min-height: 36px;
+    font-size: 19px;
+  }
+
+  .phrase-words,
+  .phrase-hours {
+    gap: 6px;
+  }
+
+  .phrase-hours {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .answer.phrase-word,
+  .answer.phrase-hour {
+    min-height: 38px;
+    font-size: 18px;
+    box-shadow: 0 3px 0 #f9a8d4;
+  }
+
+  /* Too short for the trophy above six lines: the heading says it. */
+  .exam-game .dialog .trophy {
+    display: none;
+  }
+
+  .exam-results {
+    font-size: 15px;
+  }
+
+  .exam-results th,
+  .exam-results td {
+    padding: 0 6px;
+  }
+
+  .exam-sweet .goal svg {
+    width: 20px;
+  }
+
+  .exam-dot {
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+  }
+
+  .exam-legend {
+    margin-top: 4px;
+    font-size: 12px;
   }
 }
 

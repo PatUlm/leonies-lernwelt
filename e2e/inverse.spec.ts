@@ -43,7 +43,7 @@ async function enter(page: Page, n: number): Promise<void> {
 test('the Mathe area offers "Umkehraufgaben" next to the clock', async ({ page }) => {
   await startInverse(page);
   await page.goto('/#/mathe');
-  await expect(page.locator('.module-title')).toHaveText(['Die Uhr', 'Umkehraufgaben']);
+  await expect(page.locator('.module-title')).toHaveText(['Die Uhr', 'Die Uhr 2', 'Umkehraufgaben']);
   await page.locator('.module-tile', { hasText: 'Umkehraufgaben' }).click();
   await expect(page.locator('.calc-card')).toBeVisible();
 });

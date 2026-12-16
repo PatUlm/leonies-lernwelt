@@ -58,6 +58,18 @@ export function chocolateBar(color: string): string {
   </svg>`;
 }
 
+/**
+ * A sweet in grey with its coloured share on top: filled like a clock hand
+ * sweeping round (around the sweet's head) as far as `fill` goes from 0 to 1.
+ */
+export function filledSweet(candy: (color: string) => string, color: string, fill: number): string {
+  const mask = `conic-gradient(at 50% 38%, #000 ${Math.round(fill * 360)}deg, transparent 0)`;
+  const filled = fill > 0 && fill < 1
+    ? `<span class="goal-fill" style="-webkit-mask-image: ${mask}; mask-image: ${mask}">${candy(color)}</span>`
+    : fill >= 1 ? `<span class="goal-fill">${candy(color)}</span>` : '';
+  return `<span class="goal${fill >= 1 ? ' done' : ''}">${candy('#e7e2da')}${filled}</span>`;
+}
+
 /** Small status icons for the badges (never colour alone). */
 export const STATUS_ICONS = {
   next: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h11M10 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',

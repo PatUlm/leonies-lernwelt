@@ -5,7 +5,7 @@ einfach im Browser – ohne Installation, ohne Konto, ohne Werbung.
 
 Die Module sind nach Schulfächern sortiert – Leonies Idee: Jeder **Lernbereich** ist eine
 eigene Süßigkeit. Das erste Modul heißt **„Die Uhr“** (Mathe): Leonie (8) lernt damit, die
-Zeigeruhr zu lesen. Daneben löst sie in **„Umkehraufgaben“** Platzhalteraufgaben wie
+Zeigeruhr zu lesen; **„Die Uhr 2“** prüft danach, was sitzt. Daneben löst sie in **„Umkehraufgaben“** Platzhalteraufgaben wie
 „__ + 23 = 90“ rückwärts. In Deutsch übt **„Der, die, das“** Nomen mit bestimmtem und unbestimmtem
 Artikel. In Musik lernt sie mit **„Notenwerte“**, wie lange halbe, Viertel- und
 Achtelnoten dauern – ihre eigene Idee. In HSU geht es um den Wald: **„Der Baum“** (Teile des
@@ -53,7 +53,7 @@ auch ohne Internet. Auf dem iPad: Teilen → „Zum Home-Bildschirm“.
 
 | Bereich | Süßigkeit | Module |
 |---|---|---|
-| Mathe | Lolli | Die Uhr, Umkehraufgaben |
+| Mathe | Lolli | Die Uhr, Die Uhr 2, Umkehraufgaben |
 | Deutsch | Bonbon | Der, die, das |
 | Musik | Cupcake | Notenwerte |
 | HSU – Heimat- und Sachunterricht | Gummibärchen | Der Baum, Laubbäume, Nadelbäume, Waldregeln |
@@ -258,6 +258,43 @@ des Profils mit.
 <p align="center">
   <img src="docs/screenshots/dashboard.png" alt="Startseite mit Pokalen, Sternen, Abzeichen und den fünf Lernbereichen als Süßigkeiten" width="720">
 </p>
+
+## Mathe: Die Uhr 2
+
+Eine **Prüfung** zu „Die Uhr“: ohne Erklärungen, ohne Beispiele, ohne Stufen und ohne
+Vorlesen. Ein Durchgang hat **18 Aufgaben** – sechs Arten, je drei hintereinander; die
+Reihenfolge der Arten wechselt von Durchgang zu Durchgang, und vor jedem Block steht kurz
+sein Name („Block 2 von 6 – Zeiger stellen“).
+
+| Art | Leonie sieht | Leonie antwortet |
+|---|---|---|
+| Uhrzeit eintippen | Zeigeruhr, darunter „Vormittag“ oder „Nachmittag“ | die 24-Stunden-Zeit, minutengenau: Stunde, „Minuten“, zwei Ziffern, „Fertig“ |
+| Zeiger stellen | Digitaluhr von 00:00 bis 23:59 | zieht die Zeiger, minutengenau |
+| Viertel und halb: Digitaluhr | Digitaluhr, nur :15, :30 und :45 | wählt „Viertel nach“, „halb“ oder „Viertel vor“ und die Stunde 1 bis 12 |
+| Viertel und halb: Zeigeruhr | Zeigeruhr, nur :15, :30 und :45 | wie zuvor |
+| Minuten zählen | zwei Zeigeruhren mit einem Pfeil dazwischen | tippt, wie viele Minuten vergangen sind |
+| Später und früher | Zeigeruhr und „20 Minuten später“ oder „10 Minuten früher“ | stellt die zweite Uhr ein |
+
+- **Vormittag und Nachmittag** sind hier die beiden Tageshälften: Vormittag von 0:00 bis
+  11:59 Uhr, Nachmittag von 12:00 bis 23:59 Uhr. Alle 24 Stunden kommen vor; zeigt die Uhr
+  12:20 am Vormittag, ist 0:20 richtig.
+- **Zeiger:** Der kurze Zeiger läuft mit dem langen mit und springt beim Ziehen um ganze
+  Stunden. Liegen beide bei 12:00 übereinander, greift innen der kurze, außen der lange.
+  Beim Stellen nach der Digitaluhr wird eine Minute daneben einmal je Aufgabe nicht gewertet
+  („Fast – noch ein kleines Stück.“).
+- **Viertel und halb:** Der zweite Tipp antwortet, ein „Fertig“ gibt es nicht. 20:45 ist
+  „Viertel vor 9“, 00:30 „halb 1“.
+- **Minuten zählen, später und früher:** Uhrzeiten und Spannen im Fünferraster, 5 bis 90
+  Minuten, auch über die volle Stunde und über die 12 hinweg. Die zweite Uhr startet bei
+  12:00.
+- **Zweiter Versuch:** Nach einer falschen Antwort heißt es nur „Das stimmt noch nicht.
+  Probier es noch einmal.“ Die Eingabe bleibt stehen. Nach dem zweiten Fehler steht die
+  Lösung da („Richtig ist 20:15 Uhr.“), weiter geht es mit „Weiter“. Als richtig zählt nur
+  der erste Versuch: 10 Punkte, im zweiten Versuch 5.
+- **Sechs Lernziele**, eines je Art: Stimmen in einem Block alle drei Aufgaben beim ersten
+  Versuch, füllt sich die Süßigkeit der Art um ein Drittel. Nach drei solchen Blöcken ist
+  die Art sicher und bleibt es. Am Ende des Durchgangs gibt es den Pokal und das Ergebnis je
+  Art: grün für gleich richtig, gelb für den zweiten Versuch, grau für noch nicht.
 
 ## Mathe: Umkehraufgaben
 
