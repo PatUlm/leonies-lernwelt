@@ -2,7 +2,8 @@ import { BLOCK, KINDS, judge, makeBlock, type Answer, type Kind, type Rng, type 
 
 /**
  * "Die Uhr 2" tests what "Die Uhr" taught: no examples, no tiers. A round asks
- * every kind of task in a block of three, the blocks in a new order each time.
+ * every kind of task in a block of three, the kinds always in the same order:
+ * they get harder and build on each other.
  * Every task has a second try, but only the first one counts as right.
  */
 
@@ -117,12 +118,7 @@ export class Engine {
   }
 
   private newRound(): Round {
-    const order = [...KINDS];
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.min(i, Math.floor(this.rng() * (i + 1)));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    return { tasks: order.flatMap((kind) => makeBlock(kind, this.rng)), outcomes: [], missed: false, nudged: false, points: 0, gained: [] };
+    return { tasks: KINDS.flatMap((kind) => makeBlock(kind, this.rng)), outcomes: [], missed: false, nudged: false, points: 0, gained: [] };
   }
 
   answer(given: Answer, now: number): AnswerResult {

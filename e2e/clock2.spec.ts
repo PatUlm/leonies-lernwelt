@@ -23,8 +23,6 @@ const ROUND = [
 ];
 
 interface Stored {
-  /** The round's tasks, if not the fixed round. */
-  tasks?: typeof ROUND;
   /** How the first tasks ended, if not all right at the first try. */
   outcomes?: string[];
   missed?: boolean;
@@ -46,10 +44,9 @@ async function startExam(page: Page, done = 0, stored: Stored = {}): Promise<voi
     const { saveProgress } = await load('/src/modules/clock2/storage.ts');
     const { sync } = await load('/src/shared/sync.ts');
     const p = freshProgress();
-    const tasks = stored.tasks ?? round;
     p.round = {
-      tasks,
-      outcomes: stored.outcomes ?? tasks.slice(0, done).map(() => 'first'),
+      tasks: round,
+      outcomes: stored.outcomes ?? round.slice(0, done).map(() => 'first'),
       missed: stored.missed ?? false,
       nudged: false,
       points: stored.points ?? done * 10,
@@ -320,20 +317,26 @@ test('minutes between two clocks: an arrow leads from the earlier to the later o
   await expect(message(page)).toHaveText('Jetzt stimmt es!');
 });
 
-test('later and earlier: the second clock starts at 12:00 and snaps to five minutes', async ({ page }) => {
+test('later and earlier: the second clock starts at the time given and snaps to five minutes', async ({ page }) => {
   await startExam(page, 15);
   await expect(page.locator('.exam-clock.fixed .clock')).toHaveAttribute('data-time', '3:00');
   await expect(page.locator('.shift-pill')).toHaveText('20 Minuten später');
   const clock = page.locator('.exam-clock.setting .clock');
-  await expect(clock).toHaveAttribute('data-time', '12:00');
+  await expect(clock).toHaveAttribute('data-time', '3:00');
   // 20 minutes are 120°; a little short of it still snaps there.
   await drag(page, clock, [0, 78], [117, 78]);
-  await expect(clock).toHaveAttribute('data-time', '12:20');
-  await drag(page, clock, [10, 46], [100, 46]);
   await expect(clock).toHaveAttribute('data-time', '3:20');
   await page.locator('.check').click();
   await expect(message(page)).toHaveText('Richtig!');
+
+  // 12:20 and 30 minutes earlier: back over the 12, the hour hand goes along to 11:50.
   await expect(page.locator('.shift-pill')).toHaveText('30 Minuten früher', { timeout: 10_000 });
+  await expect(page.locator('.exam-clock.fixed .clock')).toHaveAttribute('data-time', '12:20');
+  await expect(clock).toHaveAttribute('data-time', '12:20');
+  await drag(page, clock, [120, 78], [-60, 78]);
+  await expect(clock).toHaveAttribute('data-time', '11:50');
+  await page.locator('.check').click();
+  await expect(message(page)).toHaveText('Richtig!');
 });
 
 test('the round ends with the trophy and the result of every kind; the tile fills its sweets', async ({ page }) => {
@@ -341,8 +344,8 @@ test('the round ends with the trophy and the result of every kind; the tile fill
   await expect(page.locator('.round-label')).toHaveText('Block 6 von 6 · Aufgabe 3 von 3');
   const clock = page.locator('.exam-clock.setting .clock');
   // 10:00 and 45 minutes later: 10:45.
+  await expect(clock).toHaveAttribute('data-time', '10:00');
   await drag(page, clock, [0, 78], [270, 78]);
-  await drag(page, clock, [22, 46], [322, 46]);
   await expect(clock).toHaveAttribute('data-time', '10:45');
   await page.locator('.check').click();
 
@@ -363,26 +366,23 @@ test('the round ends with the trophy and the result of every kind; the tile fill
   await expect(tile.locator('.module-level')).toHaveText('0 von 6 Lernzielen sicher');
 });
 
-test('the result names every kind with its own three tasks, whatever the order of the blocks', async ({ page }) => {
-  // The blocks the other way round, with second tries and shown answers among them.
-  const tasks = [5, 4, 3, 2, 1, 0].flatMap((block) => ROUND.slice(block * 3, block * 3 + 3));
+test('the result names every kind with its own three tasks, second tries and shown answers among them', async ({ page }) => {
   const outcomes = [
-    'first', 'first', 'first', // shift
-    'second', 'first', 'first', // span
-    'missed', 'first', 'first', // phraseAnalog
-    'first', 'first', 'first', // phraseDigital
+    'first', 'first', 'first', // type24
     'first', 'first', 'missed', // setDigital
-    'first', 'first', // type24, its last task follows
+    'first', 'first', 'first', // phraseDigital
+    'missed', 'first', 'first', // phraseAnalog
+    'second', 'first', 'first', // span
+    'first', 'first', // shift, its last task follows
   ];
   await startExam(page, 17, {
-    tasks,
     outcomes,
     points: 145,
-    gained: ['shift', 'phraseDigital'],
-    flawless: { shift: 1, phraseDigital: 3 },
+    gained: ['type24', 'phraseDigital'],
+    flawless: { type24: 1, phraseDigital: 3 },
   });
-  await expect(page.locator('.half-word')).toHaveText('Vormittag');
-  await typeTime(page, '0', '20');
+  await drag(page, page.locator('.exam-clock.setting .clock'), [0, 78], [270, 78]);
+  await page.locator('.check').click();
 
   const dialog = page.locator('dialog.dialog');
   await expect(dialog.locator('.round-score')).toHaveText('15 von 18 gleich richtig · 155 Punkte', { timeout: 10_000 });

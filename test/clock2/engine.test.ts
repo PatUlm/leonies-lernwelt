@@ -65,19 +65,20 @@ describe('a round', () => {
     const { tasks } = e.progress.round ?? (e.position(), e.progress.round!);
     expect(tasks).toHaveLength(ROUND_TASKS);
     expect(ROUND_TASKS).toBe(18);
-    const kinds = KINDS.map((_, block) => tasks[block * BLOCK].kind);
-    expect([...kinds].sort()).toEqual([...KINDS].sort());
-    tasks.forEach((t, i) => expect(t.kind).toBe(kinds[Math.floor(i / BLOCK)]));
+    tasks.forEach((t, i) => expect(t.kind).toBe(KINDS[Math.floor(i / BLOCK)]));
   });
 
-  it('puts the blocks in a new order from round to round', () => {
-    const orders = new Set<string>();
+  it('keeps the kinds in their order in every round, with new tasks each time', () => {
+    expect(KINDS).toEqual(['type24', 'setDigital', 'phraseDigital', 'phraseAnalog', 'span', 'shift']);
+    const rounds = new Set<string>();
     for (let seed = 1; seed <= 20; seed++) {
       const e = engine(seed);
       e.position();
-      orders.add(KINDS.map((_, block) => e.progress.round!.tasks[block * BLOCK].kind).join());
+      const { tasks } = e.progress.round!;
+      expect(KINDS.map((_, block) => tasks[block * BLOCK].kind)).toEqual([...KINDS]);
+      rounds.add(JSON.stringify(tasks));
     }
-    expect(orders.size).toBeGreaterThan(10);
+    expect(rounds.size).toBe(20);
   });
 
   it('tells where she is: block, task in the block, second try', () => {
@@ -232,19 +233,6 @@ describe('the tile', () => {
     expect(statsFromProgress(e.progress, T0).round).toEqual({ done: 1, target: ROUND_TASKS, unit: 'Aufgaben' });
   });
 
-  it('shows a round that so far has only "a little further"', () => {
-    const progress = freshProgress();
-    const e = engine(1, progress);
-    e.position();
-    const at = progress.round!.tasks.findIndex((t) => t.kind === 'setDigital');
-    // The block of setting the hands first.
-    progress.round!.tasks = [...progress.round!.tasks.slice(at, at + BLOCK), ...progress.round!.tasks.filter((t) => t.kind !== 'setDigital')];
-    const { task } = e.position();
-    expect(e.answer({ type: 'dial', dial: (targetDial(task) + 1) % 720 }, T0).outcome).toBe('nudge');
-    expect(statsFromProgress(progress, T0).round).toEqual({ done: 0, target: ROUND_TASKS, unit: 'Aufgaben' });
-    expect(sanitizeProgress(JSON.parse(JSON.stringify(progress)))).toEqual(progress);
-  });
-
   it('counts secure kinds, names the next one and suggests a refresh after a few days', () => {
     const progress = freshProgress();
     progress.flawless.type24 = SECURE_BLOCKS;
@@ -301,6 +289,12 @@ describe('stored progress', () => {
     const mixed = stored();
     [mixed.round.tasks[0], mixed.round.tasks[3]] = [mixed.round.tasks[3], mixed.round.tasks[0]];
     expect(sanitizeProgress(mixed).round).toBeNull();
+
+    // Whole blocks in another order, as rounds had them at first.
+    const shuffled = stored();
+    shuffled.round.tasks = [...shuffled.round.tasks.slice(BLOCK, 2 * BLOCK), ...shuffled.round.tasks.slice(0, BLOCK), ...shuffled.round.tasks.slice(2 * BLOCK)];
+    expect(sanitizeProgress(shuffled).round).toBeNull();
+    expect(sanitizeProgress(shuffled).points).toBe(e.progress.points);
 
     const finished = stored();
     finished.round.outcomes = Array.from({ length: ROUND_TASKS }, () => 'first');

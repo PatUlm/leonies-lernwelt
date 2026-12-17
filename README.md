@@ -262,9 +262,9 @@ des Profils mit.
 ## Mathe: Die Uhr 2
 
 Eine **Prüfung** zu „Die Uhr“: ohne Erklärungen, ohne Beispiele, ohne Stufen und ohne
-Vorlesen. Ein Durchgang hat **18 Aufgaben** – sechs Arten, je drei hintereinander; die
-Reihenfolge der Arten wechselt von Durchgang zu Durchgang, und vor jedem Block steht kurz
-sein Name („Block 2 von 6 – Zeiger stellen“).
+Vorlesen. Ein Durchgang hat **18 Aufgaben** – sechs Arten, je drei hintereinander, immer in
+der Reihenfolge der Tabelle: Die Arten werden schwerer und bauen aufeinander auf. Vor jedem
+Block steht kurz sein Name („Block 2 von 6 – Zeiger stellen“).
 
 | Art | Leonie sieht | Leonie antwortet |
 |---|---|---|
@@ -284,9 +284,10 @@ sein Name („Block 2 von 6 – Zeiger stellen“).
   („Fast – noch ein kleines Stück.“).
 - **Viertel und halb:** Der zweite Tipp antwortet, ein „Fertig“ gibt es nicht. 20:45 ist
   „Viertel vor 9“, 00:30 „halb 1“.
-- **Minuten zählen, später und früher:** Uhrzeiten und Spannen im Fünferraster, 5 bis 90
-  Minuten, auch über die volle Stunde und über die 12 hinweg. Die zweite Uhr startet bei
-  12:00.
+- **Minuten zählen, später und früher:** Uhrzeiten und Spannen im Fünferraster, auch über
+  die volle Stunde und über die 12 hinweg. Beim Zählen liegen 5 bis 90 Minuten zwischen den
+  Uhren. Später und früher geht es um 5 bis 60 Minuten; die zweite Uhr zeigt zuerst die
+  Uhrzeit der ersten und wird von dort weitergestellt.
 - **Zweiter Versuch:** Nach einer falschen Antwort heißt es nur „Das stimmt noch nicht.
   Probier es noch einmal.“ Die Eingabe bleibt stehen. Nach dem zweiten Fehler steht die
   Lösung da („Richtig ist 20:15 Uhr.“), weiter geht es mit „Weiter“. Als richtig zählt nur

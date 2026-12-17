@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an Leonies Lernwelt. Das Format folgt
 Releases eine Kalenderversion `YYYY.MM.MICRO` (siehe [DEPLOY.md](DEPLOY.md)) und den
 Git-Tag `v<Version>`; ältere Einträge sind nach Datum gegliedert.
 
+## 2026.12.2 – 2026-12-17
+
+### Geändert
+
+- **Die Uhr 2: feste Reihenfolge der Blöcke:** Die sechs Arten kommen in jedem Durchgang in
+  derselben Reihenfolge, von „Uhrzeit eintippen“ bis „Später und früher“: Sie werden
+  schwerer und bauen aufeinander auf. Ein angefangener Durchgang mit gemischter Reihenfolge
+  beginnt neu; Punkte, Pokale und Süßigkeiten bleiben.
+- **Die Uhr 2: später und früher:** Die Uhr zum Einstellen zeigt zuerst die Uhrzeit der
+  ersten Uhr statt 12:00, und es geht um höchstens 60 statt 90 Minuten.
+
 ## 2026.12.1 – 2026-12-16
 
 ### Neu

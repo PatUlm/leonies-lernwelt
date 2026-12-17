@@ -18,17 +18,16 @@ function isOutcome(v: unknown): v is Outcome {
   return v === 'first' || v === 'second' || v === 'missed';
 }
 
-/** A round in progress, or null unless it is a whole one: every kind once, in blocks of three. */
+/** A round in progress, or null unless it is a whole one: every kind in its block of three, in the fixed order. */
 function round(raw: unknown): Round | null {
   if (!isRecord(raw) || !Array.isArray(raw.tasks) || !Array.isArray(raw.outcomes)) return null;
   const tasks = raw.tasks.map(parseTask);
   if (tasks.length !== ROUND_TASKS || tasks.some((t) => t === null)) return null;
   const whole = tasks as Task[];
-  if (whole.some((t, i) => t.kind !== whole[i - (i % BLOCK)].kind)) return null;
-  const kinds = KINDS.map((_, block) => whole[block * BLOCK].kind);
-  if (new Set(kinds).size !== KINDS.length) return null;
+  // A round from before the kinds had their fixed order starts anew, too.
+  if (whole.some((t, i) => t.kind !== KINDS[Math.floor(i / BLOCK)])) return null;
   if (raw.outcomes.length >= ROUND_TASKS || !raw.outcomes.every(isOutcome)) return null;
-  const finished = kinds.slice(0, Math.floor(raw.outcomes.length / BLOCK));
+  const finished = KINDS.slice(0, Math.floor(raw.outcomes.length / BLOCK));
   return {
     tasks: whole,
     outcomes: raw.outcomes,

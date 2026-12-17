@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BLOCK, DIAL, GRID, KINDS, MAX_SPAN, dialTime, formatDigital, formatWritten, halfOf, judge, makeBlock, parseTask, phraseOf,
+  BLOCK, DIAL, GRID, KINDS, MAX_SHIFT, MAX_SPAN, dialTime, formatDigital, formatWritten, halfOf, judge, makeBlock, parseTask, phraseOf,
   phraseText, targetDial, toDial,
   type Kind, type Task,
 } from '../../src/modules/clock2/tasks';
@@ -143,23 +143,30 @@ describe('a block of three', () => {
       }
       expect(block.some((t) => (t.from % 60) + t.minutes >= 60)).toBe(true);
     }
+    expect(MAX_SPAN).toBe(90);
     expect(new Set(all.flat().map((t) => t.minutes)).size).toBe(MAX_SPAN / GRID);
+    expect(all.flat().some((t) => t.minutes === 90)).toBe(true);
     // Past the 12 as well: 11:40 to 12:30.
     expect(all.flat().some((t) => t.from + t.minutes >= DIAL)).toBe(true);
   });
 
-  it('shifts later and earlier in every block, never to 12:00, one of them into another hour', () => {
-    for (const block of blocks('shift')) {
+  it('shifts later and earlier in every block by at most an hour, one of them into another hour', () => {
+    const all = blocks('shift');
+    for (const block of all) {
       expect(block.some((t) => t.delta > 0)).toBe(true);
       expect(block.some((t) => t.delta < 0)).toBe(true);
       for (const t of block) {
         expect(t.from % GRID).toBe(0);
         expect(Math.abs(t.delta) % GRID).toBe(0);
-        expect(Math.abs(t.delta)).toBeLessThanOrEqual(MAX_SPAN);
-        expect(targetDial(t)).not.toBe(0);
+        expect(Math.abs(t.delta)).toBeGreaterThanOrEqual(GRID);
+        expect(Math.abs(t.delta)).toBeLessThanOrEqual(MAX_SHIFT);
       }
       expect(block.some((t) => Math.floor((t.from + t.delta) / 60) !== Math.floor(t.from / 60))).toBe(true);
     }
+    expect(MAX_SHIFT).toBe(60);
+    expect(new Set(all.flat().map((t) => Math.abs(t.delta))).size).toBe(MAX_SHIFT / GRID);
+    // The clock to set starts at the time given: 12:00 is an answer like any other.
+    expect(all.flat().some((t) => targetDial(t) === 0)).toBe(true);
   });
 
   it('is built from any random numbers, even always the same', () => {
@@ -179,8 +186,10 @@ describe('a stored task', () => {
     expect(parseTask({ kind: 'span', from: 7, minutes: 10 })).toBeNull();
     expect(parseTask({ kind: 'span', from: 10, minutes: 95 })).toBeNull();
     expect(parseTask({ kind: 'shift', from: 10, delta: 0 })).toBeNull();
-    expect(parseTask({ kind: 'shift', from: 10, delta: -10 })).toBeNull();
-    expect(parseTask({ kind: 'shift', from: 10, delta: -15 })).toEqual({ kind: 'shift', from: 10, delta: -15 });
+    expect(parseTask({ kind: 'shift', from: 10, delta: 65 })).toBeNull();
+    expect(parseTask({ kind: 'shift', from: 10, delta: -12 })).toBeNull();
+    expect(parseTask({ kind: 'shift', from: 10, delta: -60 })).toEqual({ kind: 'shift', from: 10, delta: -60 });
+    expect(parseTask({ kind: 'shift', from: 10, delta: -10 })).toEqual({ kind: 'shift', from: 10, delta: -10 });
     expect(parseTask({ kind: 'dance' })).toBeNull();
     expect(parseTask(null)).toBeNull();
   });

@@ -24,9 +24,9 @@ export const BADGE_NAMES: Record<Kind, string> = {
 /** Days without practice after which the module is suggested for a refresh. */
 export const REFRESH_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
 
-/** A round counts as started with its first answer (even one that was only "a little further"), not with the first task shown. */
+/** A round counts as started with its first answer, not with the first task shown. */
 function roundStarted(p: Progress): boolean {
-  return p.round !== null && (p.round.outcomes.length > 0 || p.round.missed || p.round.nudged);
+  return p.round !== null && (p.round.outcomes.length > 0 || p.round.missed);
 }
 
 function suggestionFor(p: Progress, now: number): Suggestion {

@@ -13,7 +13,7 @@ import { ClockFace } from './face';
 import { KIND_NAMES, statsFromProgress } from './stats';
 import { clearProgress, loadProgress, saveProgress } from './storage';
 import {
-  BLOCK, GRID, KINDS, MAX_SPAN, PHRASES, PHRASE_WORDS, formatDigital, formatWritten, halfOf, phraseOf, phraseText,
+  BLOCK, GRID, KINDS, MAX_SHIFT, MAX_SPAN, PHRASES, PHRASE_WORDS, formatDigital, formatWritten, halfOf, phraseOf, phraseText,
   targetDial, toDial,
   type Answer, type Kind, type Phrase, type Task,
 } from './tasks';
@@ -415,7 +415,8 @@ export function mountClock2Game(root: HTMLElement, ctx: ModuleContext): () => vo
   function shiftView(task: Extract<Task, { kind: 'shift' }>): View {
     const fixed = new ClockFace();
     fixed.show(task.from);
-    const { box, view } = settable(targetDial(task), 0, GRID);
+    // The clock to set starts at the time given: from there she goes later or earlier.
+    const { box, view } = settable(targetDial(task), task.from, GRID);
     const later = task.delta > 0;
     const pill = node('span', 'shift-pill', [
       document.createTextNode(`${Math.abs(task.delta)} Minuten `),
@@ -594,11 +595,12 @@ export function mountClock2Game(root: HTMLElement, ctx: ModuleContext): () => vo
       `<h2>Elternbereich</h2>
        <table class="progress-table"><tbody>${rows}</tbody></table>
        <p class="legend">Eine Prüfung ohne Erklärungen: Sie setzt „Die Uhr“ voraus. Ein Durchgang hat ${ROUND_TASKS} Aufgaben,
-       je ${BLOCK} hintereinander von jeder der ${KINDS.length} Arten, die Reihenfolge der Arten wechselt.
+       je ${BLOCK} hintereinander von jeder der ${KINDS.length} Arten, immer in dieser Reihenfolge.
        1: Zeigeruhr mit „Vormittag“ (0:00 bis 11:59 Uhr) oder „Nachmittag“ (12:00 bis 23:59 Uhr), die Uhrzeit minutengenau
        tippen. 2: Digitaluhr, die Zeiger minutengenau stellen; eine Minute daneben wird einmal je Aufgabe nicht gewertet.
        3 und 4: Viertel nach, halb oder Viertel vor und die Stunde wählen. 5: zwei Zeigeruhren, die Minuten dazwischen
-       tippen. 6: die Uhrzeit ${GRID} bis ${MAX_SPAN} Minuten später oder früher einstellen; 5 und 6 in ${GRID}-Minuten-Schritten.
+       tippen (${GRID} bis ${MAX_SPAN}). 6: die Uhrzeit ${GRID} bis ${MAX_SHIFT} Minuten später oder früher einstellen, die
+       zweite Uhr zeigt zuerst die Ausgangszeit; 5 und 6 in ${GRID}-Minuten-Schritten.
        Jede Aufgabe hat einen zweiten Versuch, danach wird die Lösung gezeigt. ${POINTS_FIRST} Punkte beim ersten Versuch,
        ${POINTS_SECOND} beim zweiten. „1 von ${SECURE_BLOCKS} Blöcken“ = Blöcke dieser Art, in denen alle ${BLOCK} Aufgaben beim
        ersten Versuch stimmten; nach ${SECURE_BLOCKS} solchen Blöcken ist die Art „sicher“ und bleibt es. Ein Stern je

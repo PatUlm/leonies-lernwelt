@@ -38,7 +38,10 @@ export const DIAL = 720;
 export const BLOCK = 3;
 /** Clock times and spans of the kinds `span` and `shift` lie on this grid. */
 export const GRID = 5;
+/** The most minutes between the two clocks of a `span`. */
 export const MAX_SPAN = 90;
+/** The most minutes a `shift` goes later or earlier. */
+export const MAX_SHIFT = 60;
 
 export function toDial(minutes: number): number {
   return ((minutes % DIAL) + DIAL) % DIAL;
@@ -143,6 +146,7 @@ function sample<T>(items: readonly T[], n: number, rng: Rng): T[] {
 
 const DIAL_HOURS = Array.from({ length: 12 }, (_, h) => h);
 const SPANS = Array.from({ length: MAX_SPAN / GRID }, (_, i) => (i + 1) * GRID);
+const SHIFTS = SPANS.filter((s) => s <= MAX_SHIFT);
 const GRID_MINUTES = Array.from({ length: 60 / GRID }, (_, i) => i * GRID);
 const QUARTERS = [15, 30, 45];
 
@@ -201,12 +205,10 @@ export function makeBlock(kind: Kind, rng: Rng): Task[] {
         }));
       case 'shift': {
         const signs = [1, -1, int(rng, 2) ? 1 : -1];
-        return sample(SPANS, BLOCK, rng).map((span, i) => {
+        return sample(SHIFTS, BLOCK, rng).map((span, i) => {
           const delta = span * signs[i];
           const minute = i === 0 ? crossingMinute(delta, rng) : GRID_MINUTES[int(rng, GRID_MINUTES.length)];
-          const from = hours[i] * 60 + minute;
-          // The second clock starts at 12:00: that is never the answer.
-          return { kind, from: toDial(from + delta) === 0 ? toDial(from + 60) : from, delta };
+          return { kind, from: hours[i] * 60 + minute, delta };
         });
       }
     }
@@ -239,7 +241,7 @@ export function parseTask(raw: unknown): Task | null {
     case 'span':
       return onGrid(r.from, 0, DIAL - 1) && onGrid(r.minutes, GRID, MAX_SPAN) ? { kind: r.kind, from: r.from, minutes: r.minutes } : null;
     case 'shift':
-      return onGrid(r.from, 0, DIAL - 1) && onGrid(r.delta, -MAX_SPAN, MAX_SPAN) && r.delta !== 0 && toDial(r.from + r.delta) !== 0
+      return onGrid(r.from, 0, DIAL - 1) && onGrid(r.delta, -MAX_SHIFT, MAX_SHIFT) && r.delta !== 0
         ? { kind: r.kind, from: r.from, delta: r.delta }
         : null;
     default:
