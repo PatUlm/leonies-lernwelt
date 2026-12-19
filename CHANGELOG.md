@@ -5,6 +5,18 @@ Alle nennenswerten Änderungen an Leonies Lernwelt. Das Format folgt
 Releases eine Kalenderversion `YYYY.MM.MICRO` (siehe [DEPLOY.md](DEPLOY.md)) und den
 Git-Tag `v<Version>`; ältere Einträge sind nach Datum gegliedert.
 
+## 2026.12.3 – 2026-12-19
+
+### Geändert
+
+- **Die Uhr 2: höchstens 30 Minuten:** Bei „Minuten zählen“ liegen 5 bis 30 Minuten zwischen
+  den beiden Uhren (vorher bis 90), bei „Später und früher“ geht es um 5 bis 30 Minuten
+  (vorher bis 60).
+- **Die Uhr 2: keine Stunde nach Mitternacht:** Uhrzeiten von 0:00 bis 0:59 Uhr kommen nicht
+  mehr vor, weder am „Vormittag“ noch auf der Digitaluhr. Zeigt die Uhr 12:20, ist immer
+  12:20 am Nachmittag gemeint. Ein angefangener Durchgang mit einer Aufgabe nach den alten
+  Regeln beginnt neu; Punkte, Pokale und Süßigkeiten bleiben.
+
 ## 2026.12.2 – 2026-12-17
 
 ### Geändert

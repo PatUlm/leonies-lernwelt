@@ -38,10 +38,13 @@ export const DIAL = 720;
 export const BLOCK = 3;
 /** Clock times and spans of the kinds `span` and `shift` lie on this grid. */
 export const GRID = 5;
-/** The most minutes between the two clocks of a `span`. */
-export const MAX_SPAN = 90;
-/** The most minutes a `shift` goes later or earlier. */
-export const MAX_SHIFT = 60;
+/** The most minutes between the two clocks of a `span`, and the most a `shift` goes later or earlier. */
+export const MAX_SPAN = 30;
+/**
+ * The earliest time of day asked. The hour after midnight is left out: there
+ * the clock shows 12 and the time is 0:20, a trap next to 12:20 after noon.
+ */
+export const FIRST_DAY = 60;
 
 export function toDial(minutes: number): number {
   return ((minutes % DIAL) + DIAL) % DIAL;
@@ -146,7 +149,6 @@ function sample<T>(items: readonly T[], n: number, rng: Rng): T[] {
 
 const DIAL_HOURS = Array.from({ length: 12 }, (_, h) => h);
 const SPANS = Array.from({ length: MAX_SPAN / GRID }, (_, i) => (i + 1) * GRID);
-const SHIFTS = SPANS.filter((s) => s <= MAX_SHIFT);
 const GRID_MINUTES = Array.from({ length: 60 / GRID }, (_, i) => i * GRID);
 const QUARTERS = [15, 30, 45];
 
@@ -158,6 +160,20 @@ function bothHalves(rng: Rng): number[] {
 /** Three halves of the day with the second half at least once: there the hour has to be converted. */
 function withAfternoon(rng: Rng): number[] {
   return [1, int(rng, 2), int(rng, 2)];
+}
+
+/**
+ * The full hours of the day (in minutes) for three hours of the dial and their
+ * halves. The 12 goes to a time after noon, which every block has: 12:20, never 0:20.
+ */
+function dayHours(hours: number[], halves: number[]): number[] {
+  const twelve = hours.indexOf(0);
+  const swapped = [...hours];
+  if (twelve >= 0 && halves[twelve] === 0) {
+    const afternoon = halves.indexOf(1);
+    [swapped[twelve], swapped[afternoon]] = [swapped[afternoon], swapped[twelve]];
+  }
+  return swapped.map((h, i) => halves[i] * DIAL + h * 60);
 }
 
 /** Three quarter or half minutes, not all the same. */
@@ -180,18 +196,13 @@ export function makeBlock(kind: Kind, rng: Rng): Task[] {
   const hours = sample(DIAL_HOURS, BLOCK, rng);
   const tasks = ((): Task[] => {
     switch (kind) {
-      case 'type24': {
-        const halves = bothHalves(rng);
-        return hours.map((h, i) => ({ kind, day: halves[i] * DIAL + h * 60 + int(rng, 60) }));
-      }
-      case 'setDigital': {
-        const halves = withAfternoon(rng);
-        return hours.map((h, i) => ({ kind, day: halves[i] * DIAL + h * 60 + int(rng, 60) }));
-      }
+      case 'type24':
+        return dayHours(hours, bothHalves(rng)).map((hour) => ({ kind, day: hour + int(rng, 60) }));
+      case 'setDigital':
+        return dayHours(hours, withAfternoon(rng)).map((hour) => ({ kind, day: hour + int(rng, 60) }));
       case 'phraseDigital': {
-        const halves = withAfternoon(rng);
         const minutes = quarters(rng);
-        return hours.map((h, i) => ({ kind, day: halves[i] * DIAL + h * 60 + minutes[i] }));
+        return dayHours(hours, withAfternoon(rng)).map((hour, i) => ({ kind, day: hour + minutes[i] }));
       }
       case 'phraseAnalog': {
         const minutes = quarters(rng);
@@ -205,7 +216,7 @@ export function makeBlock(kind: Kind, rng: Rng): Task[] {
         }));
       case 'shift': {
         const signs = [1, -1, int(rng, 2) ? 1 : -1];
-        return sample(SHIFTS, BLOCK, rng).map((span, i) => {
+        return sample(SPANS, BLOCK, rng).map((span, i) => {
           const delta = span * signs[i];
           const minute = i === 0 ? crossingMinute(delta, rng) : GRID_MINUTES[int(rng, GRID_MINUTES.length)];
           return { kind, from: hours[i] * 60 + minute, delta };
@@ -233,15 +244,15 @@ export function parseTask(raw: unknown): Task | null {
   switch (r.kind) {
     case 'type24':
     case 'setDigital':
-      return whole(r.day, 0, DAY - 1) ? { kind: r.kind, day: r.day } : null;
+      return whole(r.day, FIRST_DAY, DAY - 1) ? { kind: r.kind, day: r.day } : null;
     case 'phraseDigital':
-      return whole(r.day, 0, DAY - 1) && r.day % 60 in PHRASE_MINUTES ? { kind: r.kind, day: r.day } : null;
+      return whole(r.day, FIRST_DAY, DAY - 1) && r.day % 60 in PHRASE_MINUTES ? { kind: r.kind, day: r.day } : null;
     case 'phraseAnalog':
       return whole(r.dial, 0, DIAL - 1) && r.dial % 60 in PHRASE_MINUTES ? { kind: r.kind, dial: r.dial } : null;
     case 'span':
       return onGrid(r.from, 0, DIAL - 1) && onGrid(r.minutes, GRID, MAX_SPAN) ? { kind: r.kind, from: r.from, minutes: r.minutes } : null;
     case 'shift':
-      return onGrid(r.from, 0, DIAL - 1) && onGrid(r.delta, -MAX_SHIFT, MAX_SHIFT) && r.delta !== 0
+      return onGrid(r.from, 0, DIAL - 1) && onGrid(r.delta, -MAX_SPAN, MAX_SPAN) && r.delta !== 0
         ? { kind: r.kind, from: r.from, delta: r.delta }
         : null;
     default:

@@ -4,22 +4,22 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const ROUND = [
   { kind: 'type24', day: 20 * 60 + 15 },
   { kind: 'type24', day: 8 * 60 + 5 },
-  { kind: 'type24', day: 20 },
+  { kind: 'type24', day: 12 * 60 + 20 },
   { kind: 'setDigital', day: 15 * 60 },
   { kind: 'setDigital', day: 9 * 60 + 30 },
   { kind: 'setDigital', day: 21 * 60 + 10 },
   { kind: 'phraseDigital', day: 20 * 60 + 45 },
-  { kind: 'phraseDigital', day: 30 },
+  { kind: 'phraseDigital', day: 12 * 60 + 30 },
   { kind: 'phraseDigital', day: 13 * 60 + 15 },
   { kind: 'phraseAnalog', dial: 8 * 60 + 30 },
   { kind: 'phraseAnalog', dial: 3 * 60 + 15 },
   { kind: 'phraseAnalog', dial: 11 * 60 + 45 },
-  { kind: 'span', from: 8 * 60 + 50, minutes: 35 },
+  { kind: 'span', from: 8 * 60 + 50, minutes: 25 },
   { kind: 'span', from: 3 * 60, minutes: 10 },
-  { kind: 'span', from: 11 * 60 + 40, minutes: 60 },
+  { kind: 'span', from: 11 * 60 + 40, minutes: 30 },
   { kind: 'shift', from: 3 * 60, delta: 20 },
   { kind: 'shift', from: 20, delta: -30 },
-  { kind: 'shift', from: 10 * 60, delta: 45 },
+  { kind: 'shift', from: 10 * 60, delta: 25 },
 ];
 
 interface Stored {
@@ -210,6 +210,20 @@ test('typing the time: the wrong half of the day gets a second try with the entr
   await expect(message(page)).toHaveText('Richtig!');
 });
 
+test('typing the time: a clock at 12 stands for 12 after noon, never for the hour after midnight', async ({ page }) => {
+  await startExam(page, 2);
+  await expect(page.locator('.exam-board .clock')).toHaveAttribute('data-time', '12:20');
+  await expect(page.locator('.half-word')).toHaveText('Nachmittag');
+  await typeTime(page, '0', '20');
+  await expect(message(page)).toHaveText('Das stimmt noch nicht. Probier es noch einmal.');
+  await page.getByRole('button', { name: 'Stunde' }).click();
+  await page.locator('.key-back').click();
+  await tapDigits(page, '12');
+  await page.locator('.key-submit', { hasText: 'Minuten' }).click();
+  await page.locator('.key-submit', { hasText: 'Fertig' }).click();
+  await expect(message(page)).toHaveText('Jetzt stimmt es!');
+});
+
 test('typing the time: after two mistakes the right time is shown and "Weiter" goes on', async ({ page }) => {
   await startExam(page);
   await typeTime(page, '8', '15');
@@ -283,8 +297,8 @@ test('quarter and half: the second tap answers, and after a mistake both choices
   await expect(message(page)).toHaveText('Jetzt stimmt es!');
   await expect(page.locator('.build-slot.ok')).toHaveText(['Viertel vor', '9']);
 
-  // The hour first works as well: 00:30 is "halb 1".
-  await expect(page.locator('.digital')).toHaveText('00:30', { timeout: 10_000 });
+  // The hour first works as well: 12:30 is "halb 1".
+  await expect(page.locator('.digital')).toHaveText('12:30', { timeout: 10_000 });
   await hour(1).click();
   await word('halb').click();
   await expect(message(page)).toHaveText('Richtig!');
@@ -305,10 +319,10 @@ test('minutes between two clocks: an arrow leads from the earlier to the later o
   await startExam(page, 12);
   await expect(page.locator('.exam-board .clock')).toHaveCount(2);
   await expect(page.locator('.exam-board .clock').first()).toHaveAttribute('data-time', '8:50');
-  await expect(page.locator('.exam-board .clock').last()).toHaveAttribute('data-time', '9:25');
+  await expect(page.locator('.exam-board .clock').last()).toHaveAttribute('data-time', '9:15');
   await expect(page.locator('.exam-arrow')).toBeVisible();
   await expect(message(page)).toHaveText('Wie viele Minuten sind vergangen?');
-  await tapDigits(page, '30');
+  await tapDigits(page, '20');
   await page.locator('.key-submit').click();
   await expect(message(page)).toHaveText('Das stimmt noch nicht. Probier es noch einmal.');
   await page.locator('.key-back').click();
@@ -343,10 +357,10 @@ test('the round ends with the trophy and the result of every kind; the tile fill
   await startExam(page, 17);
   await expect(page.locator('.round-label')).toHaveText('Block 6 von 6 · Aufgabe 3 von 3');
   const clock = page.locator('.exam-clock.setting .clock');
-  // 10:00 and 45 minutes later: 10:45.
+  // 10:00 and 25 minutes later: 10:25.
   await expect(clock).toHaveAttribute('data-time', '10:00');
-  await drag(page, clock, [0, 78], [270, 78]);
-  await expect(clock).toHaveAttribute('data-time', '10:45');
+  await drag(page, clock, [0, 78], [150, 78]);
+  await expect(clock).toHaveAttribute('data-time', '10:25');
   await page.locator('.check').click();
 
   const dialog = page.locator('dialog.dialog');
@@ -381,7 +395,7 @@ test('the result names every kind with its own three tasks, second tries and sho
     gained: ['type24', 'phraseDigital'],
     flawless: { type24: 1, phraseDigital: 3 },
   });
-  await drag(page, page.locator('.exam-clock.setting .clock'), [0, 78], [270, 78]);
+  await drag(page, page.locator('.exam-clock.setting .clock'), [0, 78], [150, 78]);
   await page.locator('.check').click();
 
   const dialog = page.locator('dialog.dialog');

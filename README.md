@@ -269,25 +269,25 @@ Block steht kurz sein Name („Block 2 von 6 – Zeiger stellen“).
 | Art | Leonie sieht | Leonie antwortet |
 |---|---|---|
 | Uhrzeit eintippen | Zeigeruhr, darunter „Vormittag“ oder „Nachmittag“ | die 24-Stunden-Zeit, minutengenau: Stunde, „Minuten“, zwei Ziffern, „Fertig“ |
-| Zeiger stellen | Digitaluhr von 00:00 bis 23:59 | zieht die Zeiger, minutengenau |
+| Zeiger stellen | Digitaluhr von 01:00 bis 23:59 | zieht die Zeiger, minutengenau |
 | Viertel und halb: Digitaluhr | Digitaluhr, nur :15, :30 und :45 | wählt „Viertel nach“, „halb“ oder „Viertel vor“ und die Stunde 1 bis 12 |
 | Viertel und halb: Zeigeruhr | Zeigeruhr, nur :15, :30 und :45 | wie zuvor |
 | Minuten zählen | zwei Zeigeruhren mit einem Pfeil dazwischen | tippt, wie viele Minuten vergangen sind |
 | Später und früher | Zeigeruhr und „20 Minuten später“ oder „10 Minuten früher“ | stellt die zweite Uhr ein |
 
-- **Vormittag und Nachmittag** sind hier die beiden Tageshälften: Vormittag von 0:00 bis
-  11:59 Uhr, Nachmittag von 12:00 bis 23:59 Uhr. Alle 24 Stunden kommen vor; zeigt die Uhr
-  12:20 am Vormittag, ist 0:20 richtig.
+- **Vormittag und Nachmittag** sind hier die beiden Tageshälften: Vormittag bis 11:59 Uhr,
+  Nachmittag von 12:00 bis 23:59 Uhr. Die Stunde nach Mitternacht (0:00 bis 0:59 Uhr) kommt
+  in keiner Aufgabe vor, auch nicht auf der Digitaluhr: Zeigt die Uhr 12:20, ist immer
+  Nachmittag und 12:20 richtig, nie 0:20.
 - **Zeiger:** Der kurze Zeiger läuft mit dem langen mit und springt beim Ziehen um ganze
   Stunden. Liegen beide bei 12:00 übereinander, greift innen der kurze, außen der lange.
   Beim Stellen nach der Digitaluhr wird eine Minute daneben einmal je Aufgabe nicht gewertet
   („Fast – noch ein kleines Stück.“).
 - **Viertel und halb:** Der zweite Tipp antwortet, ein „Fertig“ gibt es nicht. 20:45 ist
-  „Viertel vor 9“, 00:30 „halb 1“.
-- **Minuten zählen, später und früher:** Uhrzeiten und Spannen im Fünferraster, auch über
-  die volle Stunde und über die 12 hinweg. Beim Zählen liegen 5 bis 90 Minuten zwischen den
-  Uhren. Später und früher geht es um 5 bis 60 Minuten; die zweite Uhr zeigt zuerst die
-  Uhrzeit der ersten und wird von dort weitergestellt.
+  „Viertel vor 9“, 12:30 „halb 1“.
+- **Minuten zählen, später und früher:** Uhrzeiten und Spannen im Fünferraster, 5 bis 30
+  Minuten, auch über die volle Stunde und über die 12 hinweg. Bei „später und früher“ zeigt
+  die zweite Uhr zuerst die Uhrzeit der ersten und wird von dort weitergestellt.
 - **Zweiter Versuch:** Nach einer falschen Antwort heißt es nur „Das stimmt noch nicht.
   Probier es noch einmal.“ Die Eingabe bleibt stehen. Nach dem zweiten Fehler steht die
   Lösung da („Richtig ist 20:15 Uhr.“), weiter geht es mit „Weiter“. Als richtig zählt nur

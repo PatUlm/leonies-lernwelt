@@ -296,6 +296,26 @@ describe('stored progress', () => {
     expect(sanitizeProgress(shuffled).round).toBeNull();
     expect(sanitizeProgress(shuffled).points).toBe(e.progress.points);
 
+    // One task no round asks any more: the hour after midnight, a span or a shift of more than 30 minutes.
+    const obsolete: [number, Task][] = [
+      [0, { kind: 'type24', day: 20 }],
+      [3, { kind: 'setDigital', day: 59 }],
+      [6, { kind: 'phraseDigital', day: 30 }],
+      [12, { kind: 'span', from: 60, minutes: 35 }],
+      [15, { kind: 'shift', from: 60, delta: 45 }],
+    ];
+    for (const [at, task] of obsolete) {
+      const old = stored() as ReturnType<typeof stored> & { flawless: Record<string, number>; trophies: number };
+      expect(old.round.tasks[at].kind).toBe(task.kind);
+      old.round.tasks[at] = task;
+      old.flawless.span = 2;
+      old.trophies = 4;
+      const kept = sanitizeProgress(old);
+      expect(kept.round).toBeNull();
+      expect(kept).toMatchObject({ points: e.progress.points, trophies: 4, correctTotal: 1 });
+      expect(kept.flawless.span).toBe(2);
+    }
+
     const finished = stored();
     finished.round.outcomes = Array.from({ length: ROUND_TASKS }, () => 'first');
     expect(sanitizeProgress(finished).round).toBeNull();

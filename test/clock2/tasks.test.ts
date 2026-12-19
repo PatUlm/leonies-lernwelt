@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BLOCK, DIAL, GRID, KINDS, MAX_SHIFT, MAX_SPAN, dialTime, formatDigital, formatWritten, halfOf, judge, makeBlock, parseTask, phraseOf,
+  BLOCK, DIAL, FIRST_DAY, GRID, KINDS, MAX_SPAN, dialTime, formatDigital, formatWritten, halfOf, judge, makeBlock, parseTask, phraseOf,
   phraseText, targetDial, toDial,
   type Kind, type Task,
 } from '../../src/modules/clock2/tasks';
@@ -110,17 +110,34 @@ describe('a block of three', () => {
     }
   });
 
-  it('asks typed times in both halves of the day, to the minute and over all 24 hours', () => {
+  it('asks typed times in both halves of the day, to the minute, from 1:00 to 23:59', () => {
     const all = blocks('type24');
     for (const block of all) expect(new Set(block.map((t) => halfOf(t.day))).size).toBe(2);
     const days = all.flat().map((t) => t.day);
-    expect(new Set(days.map((d) => Math.floor(d / 60))).size).toBe(24);
+    expect([...new Set(days.map((d) => Math.floor(d / 60)))].sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, h) => h + 1));
     expect(new Set(days.map((d) => d % 60)).size).toBe(60);
   });
 
   it('shows a digital time after noon in every block of setting and of phrases', () => {
     for (const kind of ['setDigital', 'phraseDigital'] as const) {
       for (const block of blocks(kind)) expect(block.some((t) => t.day >= DIAL)).toBe(true);
+    }
+  });
+
+  it('never asks the hour after midnight: a clock at 12 means 12 after noon', () => {
+    expect(FIRST_DAY).toBe(60);
+    for (const kind of ['type24', 'setDigital', 'phraseDigital'] as const) {
+      const days = blocks(kind).flat().map((t) => t.day);
+      expect(Math.min(...days)).toBeGreaterThanOrEqual(FIRST_DAY);
+      // 1 o'clock at night and 12 at noon stay.
+      expect(days.some((d) => d < 2 * 60)).toBe(true);
+      expect(days.some((d) => d >= DIAL && d < DIAL + 60)).toBe(true);
+    }
+    // Also from random numbers that would put the 12 before noon.
+    for (const fixed of [0, 0.3, 0.5, 0.999999]) {
+      for (const kind of ['type24', 'setDigital', 'phraseDigital'] as const) {
+        for (const t of makeBlock(kind, () => fixed) as { day: number }[]) expect(t.day).toBeGreaterThanOrEqual(FIRST_DAY);
+      }
     }
   });
 
@@ -132,7 +149,7 @@ describe('a block of three', () => {
     }
   });
 
-  it('keeps spans on the five-minute grid up to 90 minutes, one of them into another hour', () => {
+  it('keeps spans on the five-minute grid up to 30 minutes, one of them into another hour', () => {
     const all = blocks('span');
     for (const block of all) {
       for (const t of block) {
@@ -143,14 +160,14 @@ describe('a block of three', () => {
       }
       expect(block.some((t) => (t.from % 60) + t.minutes >= 60)).toBe(true);
     }
-    expect(MAX_SPAN).toBe(90);
+    expect(MAX_SPAN).toBe(30);
     expect(new Set(all.flat().map((t) => t.minutes)).size).toBe(MAX_SPAN / GRID);
-    expect(all.flat().some((t) => t.minutes === 90)).toBe(true);
-    // Past the 12 as well: 11:40 to 12:30.
+    expect(all.flat().some((t) => t.minutes === 30)).toBe(true);
+    // Past the 12 as well: 11:40 to 12:10.
     expect(all.flat().some((t) => t.from + t.minutes >= DIAL)).toBe(true);
   });
 
-  it('shifts later and earlier in every block by at most an hour, one of them into another hour', () => {
+  it('shifts later and earlier in every block by at most 30 minutes, one of them into another hour', () => {
     const all = blocks('shift');
     for (const block of all) {
       expect(block.some((t) => t.delta > 0)).toBe(true);
@@ -159,12 +176,11 @@ describe('a block of three', () => {
         expect(t.from % GRID).toBe(0);
         expect(Math.abs(t.delta) % GRID).toBe(0);
         expect(Math.abs(t.delta)).toBeGreaterThanOrEqual(GRID);
-        expect(Math.abs(t.delta)).toBeLessThanOrEqual(MAX_SHIFT);
+        expect(Math.abs(t.delta)).toBeLessThanOrEqual(MAX_SPAN);
       }
       expect(block.some((t) => Math.floor((t.from + t.delta) / 60) !== Math.floor(t.from / 60))).toBe(true);
     }
-    expect(MAX_SHIFT).toBe(60);
-    expect(new Set(all.flat().map((t) => Math.abs(t.delta))).size).toBe(MAX_SHIFT / GRID);
+    expect(new Set(all.flat().map((t) => Math.abs(t.delta))).size).toBe(MAX_SPAN / GRID);
     // The clock to set starts at the time given: 12:00 is an answer like any other.
     expect(all.flat().some((t) => targetDial(t) === 0)).toBe(true);
   });
@@ -184,11 +200,20 @@ describe('a stored task', () => {
     expect(parseTask({ kind: 'phraseDigital', day: 20 * 60 + 20 })).toBeNull();
     expect(parseTask({ kind: 'phraseAnalog', dial: 720 + 15 })).toBeNull();
     expect(parseTask({ kind: 'span', from: 7, minutes: 10 })).toBeNull();
-    expect(parseTask({ kind: 'span', from: 10, minutes: 95 })).toBeNull();
+    expect(parseTask({ kind: 'span', from: 10, minutes: 35 })).toBeNull();
+    expect(parseTask({ kind: 'span', from: 10, minutes: 30 })).toEqual({ kind: 'span', from: 10, minutes: 30 });
     expect(parseTask({ kind: 'shift', from: 10, delta: 0 })).toBeNull();
-    expect(parseTask({ kind: 'shift', from: 10, delta: 65 })).toBeNull();
+    expect(parseTask({ kind: 'shift', from: 10, delta: 35 })).toBeNull();
+    expect(parseTask({ kind: 'shift', from: 10, delta: -35 })).toBeNull();
     expect(parseTask({ kind: 'shift', from: 10, delta: -12 })).toBeNull();
-    expect(parseTask({ kind: 'shift', from: 10, delta: -60 })).toEqual({ kind: 'shift', from: 10, delta: -60 });
+    expect(parseTask({ kind: 'shift', from: 10, delta: -30 })).toEqual({ kind: 'shift', from: 10, delta: -30 });
+    // The hour after midnight is no task, on no clock.
+    for (const kind of ['type24', 'setDigital'] as const) {
+      expect(parseTask({ kind, day: 59 })).toBeNull();
+      expect(parseTask({ kind, day: 60 })).toEqual({ kind, day: 60 });
+    }
+    expect(parseTask({ kind: 'phraseDigital', day: 30 })).toBeNull();
+    expect(parseTask({ kind: 'phraseDigital', day: 12 * 60 + 30 })).toEqual({ kind: 'phraseDigital', day: 12 * 60 + 30 });
     expect(parseTask({ kind: 'shift', from: 10, delta: -10 })).toEqual({ kind: 'shift', from: 10, delta: -10 });
     expect(parseTask({ kind: 'dance' })).toBeNull();
     expect(parseTask(null)).toBeNull();
